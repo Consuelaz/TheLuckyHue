@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
+import { chineseAnimalPath, chineseAnimalPages } from "@/content/animal-pages";
 import { REVIEWED_AT } from "@/content/recommendations";
+import { zodiacGuides } from "@/content/zodiac";
+import { zodiacSignPath } from "@/content/sign-pages";
 import { absoluteUrl, canonicalPath } from "@/lib/seo";
 
 // Required for `output: "export"`: emit sitemap.xml at build time.
@@ -18,6 +21,16 @@ const routes: Array<{
   { path: "/editorial-methodology", changeFrequency: "yearly", priority: 0.5 },
   { path: "/about", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  ...zodiacGuides.map((guide) => ({
+    path: zodiacSignPath(guide.slug),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  })),
+  ...chineseAnimalPages.map((page) => ({
+    path: chineseAnimalPath(page.slug),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

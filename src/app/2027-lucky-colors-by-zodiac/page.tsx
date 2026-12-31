@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { RelatedGuides } from "@/components/related-guides";
 import { ZodiacCard } from "@/components/zodiac-card";
 import { zodiacFaqs } from "@/content/faqs";
+import { zodiacSignPath } from "@/content/sign-pages";
 import { REVIEWED_AT } from "@/content/recommendations";
 import { sources } from "@/content/sources";
 import { getZodiacRecommendation, zodiacGuides } from "@/content/zodiac";
@@ -113,8 +114,8 @@ export default function ZodiacColorsPage() {
             The 12 sign palettes
           </h2>
           <p className="mt-3 text-base leading-relaxed text-ink-soft">
-            Each card links to the calculator with that sign and a starting theme already selected, so you can see
-            the full card or switch the theme.
+            Each card opens that sign&rsquo;s own guide — the palette, the reasoning behind it and all four theme
+            pairings — and also links to the calculator with the sign preselected.
           </p>
         </div>
 
@@ -181,8 +182,8 @@ export default function ZodiacColorsPage() {
             name: TITLE,
             description: DESCRIPTION,
             items: zodiacGuides.map((guide) => ({
-              name: `${guide.name} colors`,
-              path: `${PATH}#${guide.slug}`,
+              name: `${guide.name} lucky colors for 2027`,
+              path: zodiacSignPath(guide.slug),
             })),
           }),
         ]}

@@ -206,3 +206,12 @@ export function listChineseZodiacYears(from: number, to: number): ChineseZodiacY
   }
   return years;
 }
+
+/** Zodiac years belonging to one animal within an inclusive Gregorian range. */
+export function listChineseZodiacYearsForAnimal(
+  animal: string,
+  fromYear: number,
+  toYear: number,
+): ChineseZodiacYear[] {
+  return listChineseZodiacYears(fromYear, toYear).filter((year) => year.animal === animal);
+}

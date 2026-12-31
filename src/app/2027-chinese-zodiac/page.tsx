@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AnimalCard } from "@/components/animal-card";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 import { EntertainmentDisclaimer } from "@/components/entertainment-disclaimer";
 import { FAQSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { RelatedGuides } from "@/components/related-guides";
+import { chineseAnimalPages } from "@/content/animal-pages";
 import { chineseZodiacFaqs } from "@/content/faqs";
 import { fiveColorRecommendation, REVIEWED_AT } from "@/content/recommendations";
 import { sources } from "@/content/sources";
@@ -267,6 +269,27 @@ export default function ChineseZodiacPage() {
         </div>
       </section>
 
+      {/* The 12 animals */}
+      <section className="mt-16" aria-labelledby="animals-heading">
+        <div className="max-w-3xl">
+          <h2 id="animals-heading" className="font-display text-3xl leading-tight text-ink">
+            The 12 animals in 2027
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-ink-soft">
+            Each animal has its own guide: its fixed branch color in the five-color system, its place in 2027 and
+            the stem–branch colors of every recent and upcoming year it governs. The badge shows each animal&rsquo;s
+            position in the cycle.
+          </p>
+        </div>
+        <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {chineseAnimalPages.map((page) => (
+            <li key={page.slug} className="h-full min-w-0">
+              <AnimalCard page={page} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* Nearby years */}
       <section className="mt-16 max-w-4xl" aria-labelledby="nearby-heading">
         <h2 id="nearby-heading" className="font-display text-3xl leading-tight text-ink">
@@ -397,7 +420,7 @@ export default function ChineseZodiacPage() {
           {
             href: "/lucky-color-calculator",
             label: "Lucky Color Calculator",
-            description: "Build a shareable card from a theme or a Western zodiac sign.",
+            description: "Resolve a birth date to its Chinese zodiac year, or build a card from a theme or Western sign.",
           },
         ]}
       />

@@ -18,7 +18,7 @@ The product promise: show where each color recommendation comes from, label edit
 | Lint | ESLint **9** flat config + `eslint-config-next` 16 (core-web-vitals + TypeScript) |
 | Tests | Vitest **5.1.2** (`src/**/*.test.ts`, node environment, `@/` alias via `vitest.config.mts`) |
 | Data | Typed local content files in `src/content/` — no database, no CMS |
-| Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/*.png` (1200×630), fallback `src/app/opengraph-image.png` |
+| Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/` (1200×630: 7 base pages, 12 sign guides in `public/og/zodiac/`, 12 animal guides in `public/og/chinese-zodiac/`), fallback `src/app/opengraph-image.png` |
 | Hosting | Anything that serves static files: CloudStudio sandbox, Vercel, Cloudflare Pages, OSS/CDN |
 
 No runtime dependencies beyond Next.js and React. Third-party scripts: the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`; and, when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set at build time, the Google Analytics 4 loader plus its config snippet. Without that variable no analytics script is shipped. On Vercel, set it under Settings → Environment Variables and redeploy (it is inlined at build time).
@@ -33,7 +33,7 @@ npm run dev        # http://localhost:3000
 
 npm run lint       # eslint .
 npm run typecheck  # tsc --noEmit
-npm test           # vitest run (111 tests)
+npm test           # vitest run (130 tests)
 npm run build      # next build → static site in out/
 npm run preview    # serve out/ locally at http://localhost:3000
 npm run check      # lint + typecheck + test + build
@@ -43,12 +43,13 @@ Node 20.9+ is required (developed on Node 22).
 
 ### Environment variables
 
-Both are optional: the production domain and mailbox are the built-in defaults. Set them only to override for a preview/staging origin.
+All are optional: the production domain and mailbox are built-in defaults. `NEXT_PUBLIC_GA_MEASUREMENT_ID` is read at build time and ships no analytics script when unset or malformed; setting it to an empty value also disables analytics.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for canonical URLs, Open Graph, `sitemap.xml`, `robots.txt` | `https://theluckyhue.com` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Corrections address shown on `/about` and `/editorial-methodology` | `hello@theluckyhue.com` |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4 measurement id; set in Vercel and redeploy to enable analytics | unset (no GA script) |
 
 ---
 
@@ -60,8 +61,10 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | --- | --- |
 | `/` | Value proposition, palette preview, guide links, quick FAQ |
 | `/2027-lucky-colors/` | Annual SEO landing page: five-color reading of Ding Wei + editorial "Quiet Ochre" palette, applications, FAQ |
-| `/2027-lucky-colors-by-zodiac/` | Method + limits, 12 editorial Western-zodiac palettes |
-| `/2027-chinese-zodiac/` | Fire Goat year, Lunar New Year vs Li Chun boundary table, stem/branch explainer, nearby years |
+| `/2027-lucky-colors-by-zodiac/` | Method + limits, 12 editorial Western-zodiac palettes, each linking to its own guide |
+| `/2027-lucky-colors-by-zodiac/<sign>/` | **12 sign guides** (`aries` … `pisces`): palette with reasoning, method note, four theme pairings with calculator deep links, sign copy, FAQs, links to the other 11 signs |
+| `/2027-chinese-zodiac/` | Fire Goat year, Lunar New Year vs Li Chun boundary table, stem/branch explainer, the 12-animal grid, nearby years |
+| `/2027-chinese-zodiac/<animal>/` | **12 animal guides** (`rat` … `pig`): branch color, 2027 year colors, 1930–2049 year table with stem–branch color pairs, cultural context, FAQs, links to all 12 animals |
 | `/lucky-color-calculator/` | Static shell + client-side calculator with three modes (general, Western zodiac, Chinese zodiac); share parameters (`?tradition=western&sign=leo&theme=love` or `?tradition=chinese&pillar=ding-wei&theme=love`) are read in the browser after hydration |
 | `/about/` | Purpose, corrections policy, funding disclosure |
 | `/editorial-methodology/` | Labeling rules, review process, calendar conventions, references, corrections |
@@ -123,21 +126,10 @@ Captured from the production build with Chrome (desktop 1440×900, mobile 390×8
 | `docs/screenshots/calculator-result-chinese-desktop.png` | Shared Metal Horse · Love card (Chinese zodiac mode) |
 | `docs/screenshots/calculator-result-mobile.png` | General Calm palette on mobile |
 | `docs/screenshots/chinese-zodiac-boundary-desktop.png` | 2027 Fire Goat facts and boundary section |
-
----
-
-## Screenshots
-
-Captured from the production build with Chrome (desktop 1440×900, mobile 390×844):
-
-| File | View |
-| --- | --- |
-| `docs/screenshots/home-desktop.png` | Homepage hero and 2027 palette preview |
-| `docs/screenshots/home-mobile.png` | Homepage on mobile |
-| `docs/screenshots/calculator-result-desktop.png` | Shared Leo · Love card (Western zodiac mode) |
-| `docs/screenshots/calculator-result-chinese-desktop.png` | Shared Metal Horse · Love card (Chinese zodiac mode) |
-| `docs/screenshots/calculator-result-mobile.png` | General Calm palette on mobile |
-| `docs/screenshots/chinese-zodiac-boundary-desktop.png` | 2027 Fire Goat facts and boundary section |
+| `docs/screenshots/sign-leo-desktop.png` | Leo sign guide: header, short answer and palette cards |
+| `docs/screenshots/sign-leo-mobile.png` | Leo sign guide on mobile |
+| `docs/screenshots/animal-goat-desktop.png` | Goat animal guide: five-color palette section |
+| `docs/screenshots/animal-goat-years-desktop.png` | Goat years 1930–2049 with stem–branch color pairs |
 
 ---
 
@@ -149,7 +141,8 @@ src/
   components/              presentational + interactive components
     color-swatch.tsx       one color: swatch, name, HEX, meaning, usage tips
     color-palette.tsx      responsive grid of ColorSwatch
-    zodiac-card.tsx        sign card linking to a preselected calculator result
+    zodiac-card.tsx        sign card linking to the sign guide and a preselected calculator result
+    animal-card.tsx        Chinese animal card: order, branch element, branch color, guide link
     methodology-note.tsx   provenance badge, method text, review date, reference link
     entertainment-disclaimer.tsx
     calculator-form.tsx    "use client" form: validation, focus management, URL sync, shared-link hydration
@@ -162,21 +155,24 @@ src/
     sources.ts             reference list with URLs + what each is used for
     recommendations.ts     2027 palettes (five-color + editorial), applications
     zodiac.ts              12 sign palettes, date ranges, elements
+    sign-pages.ts          unique title/description/copy for the 12 sign guide pages + path helpers
+    animal-pages.ts        unique title/description/copy for the 12 animal guide pages + path helpers
     themes.ts              love / career / creativity / calm palettes + accents
     five-elements.ts       the five-color (wuse) correspondences used by the Chinese zodiac mode
     faqs.ts                FAQ content per page
     content.test.ts        editorial data integrity tests
+    pages.test.ts          detail-page copy, meta length/uniqueness, OG card files, sitemap coverage
   lib/
     dates.ts               strict YYYY-MM-DD parsing, leap years, UTC helpers, formatting
     western-zodiac.ts      tropical zodiac boundary table + lookup
     chinese-new-year-dates.ts  Lunar New Year dates 1900–2100 (cross-validated, see Calendar conventions)
-    chinese-zodiac.ts      sexagenary cycle (60 pillars), year lookup, pillar slugs, date range
+    chinese-zodiac.ts      sexagenary cycle (60 pillars), year lookup, animal-year lists, pillar slugs, date range
     calculator.ts          deterministic general / Western / Chinese resolver + share params
     seo.ts                 absoluteUrl(), canonicalPath(), buildMetadata()
     jsonld.ts              WebSite, Organization, BreadcrumbList, Article, CollectionPage builders
     color.ts               hex parsing, luminance, contrast ratio
     *.test.ts              unit tests
-public/og/                 per-page Open Graph cards (1200×630 PNG)
+public/og/                 per-page Open Graph cards (1200×630 PNG): base pages + zodiac/ (12) + chinese-zodiac/ (12)
 docs/screenshots/          reference screenshots (desktop + mobile)
 ```
 
@@ -234,9 +230,9 @@ Privacy and sharing:
 
 - Unique `<title>` / meta description per page; root template `%s | Lucky Colors`, home uses an absolute title.
 - Canonical URL on every page in trailing-slash form (`https://theluckyhue.com/about/`); the calculator canonical strips query parameters.
-- Open Graph + Twitter (`summary_large_image`) with a **dedicated 1200×630 card per page** in `public/og/` (`home.png`, `2027-lucky-colors.png`, `2027-lucky-colors-by-zodiac.png`, `2027-chinese-zodiac.png`, `lucky-color-calculator.png`, `about.png`, `editorial-methodology.png`), with `src/app/opengraph-image.png` as the fallback. Cards are attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep them.
-- `sitemap.xml` lists the 7 indexable routes with trailing slashes; `robots.txt` allows all, declares the host and points at the sitemap.
-- JSON-LD: `WebSite` + `Organization` site-wide; `BreadcrumbList` on subpages; `Article` on the 2027 guide and Chinese zodiac guide; `CollectionPage` + `ItemList` on the zodiac guide. No ratings, reviews, or hidden FAQ markup.
+- Open Graph + Twitter (`summary_large_image`) with a **dedicated 1200×630 card per page** in `public/og/`: 7 base cards (`home.png`, `2027-lucky-colors.png`, `2027-lucky-colors-by-zodiac.png`, `2027-chinese-zodiac.png`, `lucky-color-calculator.png`, `about.png`, `editorial-methodology.png`), 12 sign cards in `public/og/zodiac/<slug>.png` and 12 animal cards in `public/og/chinese-zodiac/<slug>.png`, with `src/app/opengraph-image.png` as the fallback. Cards are attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep them.
+- `sitemap.xml` lists all **32** indexable routes with trailing slashes (8 base pages + 12 sign guides + 12 animal guides); `robots.txt` allows all, declares the host and points at the sitemap.
+- JSON-LD: `WebSite` + `Organization` site-wide; `BreadcrumbList` on subpages (three levels on detail pages); `Article` on the 2027 guide, Chinese zodiac guide and all 24 detail pages; `CollectionPage` + `ItemList` on the zodiac hub, pointing at the 12 sign guide URLs. No ratings, reviews, or hidden FAQ markup.
 - Semantic HTML: one `<h1>` per page, landmark elements, descriptive internal links, `lang="en"`.
 - All editorial content is server-rendered at build time; only the calculator's interactive result needs JavaScript.
 
@@ -252,13 +248,13 @@ Privacy and sharing:
 - `prefers-reduced-motion` disables smooth scrolling/transitions.
 - Results move focus to the card and announce via `role="status"`; field errors use `role="alert"` and `aria-describedby`.
 
-Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violations** across all 7 routes at 1440×900, 390×844 and 320×640 on the current build.
+Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violations** across the base pages at 1440×900, 390×844 and 320×640, and across both hubs plus all 24 detail pages at 1440×900 (with Leo and Goat re-checked at 390 and 320); zero horizontal overflow on every checked page.
 
 ---
 
 ## Testing
 
-`npm test` runs 111 Vitest specs:
+`npm test` runs 130 Vitest specs:
 
 - `western-zodiac.test.ts` — every sign's first and last day, day before/after, Capricorn across New Year, leap day, full 2027–2028 day-by-day sweep (no skipped signs, all 12 present), content consistency.
 - `chinese-zodiac.test.ts` — the 1900–2100 table (201 consecutive years, Jan 21–Feb 20 window, chronological, anchor dates), 2027 = 丁未 Fire Goat, the 2027, 2000 and 2028 Lunar New Year boundaries, a day-by-day sweep of five years against the documented range, all 60 pillars round-tripping through their slugs, impossible slugs rejected, out-of-range dates returning `null`.
@@ -266,8 +262,9 @@ Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violation
 - `dates.test.ts` — leap years (1900/2000/2024/2027), month lengths, malformed input, comparisons, formatting.
 - `color.test.ts` — contrast tokens vs WCAG AA, hex parsing, luminance.
 - `content.test.ts` — palette integrity, five-element colors, provenance labeling, review dates, source URLs, review-date sync between the site config and palette data.
+- `pages.test.ts` — every sign and animal has unique page copy, titles ≤ 52 characters and descriptions ≤ 158 characters; each animal's order matches its earthly branch; animal-year lists include 2027 only for Goat (丁未 Fire Goat); all 24 OG PNGs exist at 1200×630; the sitemap has 32 unique, absolute, trailing-slash URLs covering every detail page.
 
-Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
+Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: hub → sign guide → calculator deep link (`Leo · Love` preselected), Chinese hub → animal guide,  empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
 
 ---
 
@@ -276,7 +273,7 @@ Browser verification (Playwright + axe-core, Chrome) covers all routes at three 
 - **Chinese mode is year-pillar only.** It resolves the zodiac year at Lunar New Year and applies the five-color correspondences of the year's stem and branch; it does not compute a day pillar, hour pillar or luck cycle, and it does not attempt BaZi. Days between Li Chun and Lunar New Year can be assigned to the previous year by solar-term systems, and every card states this.
 - **Shared links need JavaScript** to render the result card, because the site is a static export. The editorial pages themselves do not.
 - **Mailbox**: `hello@theluckyhue.com` is the configured corrections address; the mailbox itself has to be created with the mail provider.
-- **OG cards are static PNGs** (`public/og/*.png`) rendered with system serif/sans fonts rather than the site's web fonts. Replace any file with a same-size (1200×630) PNG to refresh a card.
+- **OG cards are static PNGs** (`public/og/**/*.png`) rendered with system serif/sans fonts rather than the site's web fonts. Replace any file with a same-size (1200×630) PNG to refresh a card; `pages.test.ts` checks dimensions and existence.
 - **Content review cadence**: palettes and pages carry `reviewedAt: 2026-12-31`; re-verify calendar dates and source URLs each year and update `REVIEWED_AT` in `src/content/recommendations.ts` and `lastReviewed` in `src/content/site.ts` (a test keeps the two in sync).
 - **References** now mix encyclopedic and official sources (Encyclopaedia Britannica, Hong Kong Observatory conversion and solar-term tables, a Guangming report, Wikipedia). They are still general-audience references rather than primary scholarship; add academic or institutional sources if the site grows.
 - **No editorial photography** yet beyond the OG cards and swatches.
