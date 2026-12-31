@@ -21,7 +21,7 @@ The product promise: show where each color recommendation comes from, label edit
 | Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/*.png` (1200×630), fallback `src/app/opengraph-image.png` |
 | Hosting | Anything that serves static files: CloudStudio sandbox, Vercel, Cloudflare Pages, OSS/CDN |
 
-No runtime dependencies beyond Next.js and React. Third-party scripts: the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`; and the Google Analytics 4 loader plus its config snippet for measurement id `G-JG5QWX2GTL` (override or disable with `NEXT_PUBLIC_GA_MEASUREMENT_ID` at build time; an empty value ships no analytics).
+No runtime dependencies beyond Next.js and React. Third-party scripts: the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`; and, when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set at build time, the Google Analytics 4 loader plus its config snippet. Without that variable no analytics script is shipped. On Vercel, set it under Settings → Environment Variables and redeploy (it is inlined at build time).
 
 ---
 

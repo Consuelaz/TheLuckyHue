@@ -20,13 +20,11 @@ export const siteConfig = {
    */
   adsenseClient: "ca-pub-8403146902177842" as string | null,
   /**
-   * Google Analytics 4 measurement id. Defaults to the production stream;
-   * NEXT_PUBLIC_GA_MEASUREMENT_ID overrides it at build time, and setting that
-   * variable to an empty string (or a malformed value) ships no analytics.
+   * Google Analytics 4 measurement id (G-XXXXXXXXXX), read from
+   * NEXT_PUBLIC_GA_MEASUREMENT_ID at build time. Unset or malformed values mean
+   * no analytics script is shipped.
    */
-  gaMeasurementId: parseGaMeasurementId(
-    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-JG5QWX2GTL",
-  ),
+  gaMeasurementId: parseGaMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
   /** Date of the site-wide editorial review shown in the footer. */
   lastReviewed: "2026-12-31",
   year: 2027,
