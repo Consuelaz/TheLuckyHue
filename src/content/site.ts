@@ -1,3 +1,5 @@
+import { parseGaMeasurementId } from "@/lib/analytics";
+
 export const siteConfig = {
   name: "Lucky Colors",
   shortName: "Lucky Colors",
@@ -17,6 +19,12 @@ export const siteConfig = {
    * root layout and by /ads.txt. Set to null to remove the ad script entirely.
    */
   adsenseClient: "ca-pub-8403146902177842" as string | null,
+  /**
+   * Google Analytics 4 measurement id (G-XXXXXXXXXX), read from
+   * NEXT_PUBLIC_GA_MEASUREMENT_ID at build time. Unset or malformed values mean
+   * no analytics script is shipped.
+   */
+  gaMeasurementId: parseGaMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
   /** Date of the site-wide editorial review shown in the footer. */
   lastReviewed: "2026-12-31",
   year: 2027,

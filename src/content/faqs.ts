@@ -91,7 +91,7 @@ export const calculatorFaqs: FaqItem[] = [
   {
     question: "What does the calculator do with my date of birth?",
     answer:
-      "The calculator does not send your date anywhere. The page has no server endpoint for the form, stores nothing and puts only non-personal values into the link you copy: a Western sign or a 60-year stem-branch pillar, a theme, and the tradition. There is no account, no email and no analytics. The only third-party script on the site is Google AdSense for advertising, which is covered in the privacy policy.",
+      "The calculator does not send your date anywhere. The page has no server endpoint for the form, stores nothing and puts only non-personal values into the link you copy: a Western sign or a 60-year stem-branch pillar, a theme, and the tradition. There is no account and no email. The only third-party scripts are Google AdSense for advertising and Google Analytics 4, which counts page views in aggregate and is never given your date; both are covered in the privacy policy.",
   },
   {
     question: "How does the Chinese zodiac mode work?",

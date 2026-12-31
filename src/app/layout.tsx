@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/content/site";
+import { gtagConfigSnippet, gtagLoaderSrc } from "@/lib/analytics";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
 
 const fraunces = Fraunces({
@@ -74,6 +75,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         <SiteFooter />
         <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
+        {/*
+          Google Analytics 4. Loaded only when NEXT_PUBLIC_GA_MEASUREMENT_ID is
+          set at build time; React 19 hoists the async loader into <head>.
+          Page views and client-side route changes are counted by GA4's
+          enhanced measurement.
+        */}
+        {siteConfig.gaMeasurementId ? (
+          <>
+            <script async src={gtagLoaderSrc(siteConfig.gaMeasurementId)} />
+            <script
+              dangerouslySetInnerHTML={{ __html: gtagConfigSnippet(siteConfig.gaMeasurementId) }}
+            />
+          </>
+        ) : null}
         {/*
           Google AdSense loader. React 19 hoists async scripts with a `src` into
           the document head during server rendering, so the static export ships

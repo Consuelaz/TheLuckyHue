@@ -73,7 +73,8 @@ export default function AboutPage() {
           editorial decisions: advertisers do not review, approve or influence palettes, guides, rankings or
           corrections, and no color recommendation is paid for. There are no affiliate links or sponsored
           placements at the moment. If either is added, it will be labeled where it appears and this page will
-          be updated before it goes live. Details of the data advertising uses are in the{" "}
+          be updated before it goes live. We also use Google Analytics 4 to measure aggregate traffic; details
+          of the data advertising and analytics use are in the{" "}
           <Link href="/privacy">privacy policy</Link>.
         </p>
 

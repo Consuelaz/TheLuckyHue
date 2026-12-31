@@ -12,7 +12,7 @@ const PATH = "/privacy";
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
   description:
-    "How Lucky Colors handles data: calculator inputs stay in your browser, there are no accounts or analytics, and Google AdSense is the only third-party script serving ads.",
+    "How Lucky Colors handles data: calculator inputs stay in your browser, there are no accounts, and the only third-party scripts are Google AdSense for ads and Google Analytics 4 for aggregate traffic statistics.",
   path: PATH,
 });
 
@@ -34,8 +34,9 @@ export default function PrivacyPage() {
         <h1 className="mt-3 font-display text-4xl leading-[1.1] text-ink sm:text-5xl">Privacy Policy</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           Lucky Colors is a static website. There are no accounts, no log-ins and no database, and the calculator
-          does not send your date of birth anywhere. The one third-party script on the site is Google AdSense,
-          which serves the ads that fund it. This page explains both parts in plain language.
+          does not send your date of birth anywhere. The third-party scripts on the site are Google AdSense,
+          which serves the ads that fund it, and Google Analytics 4, which counts visits in aggregate. This page
+          explains what each one does in plain language.
         </p>
       </header>
 
@@ -47,10 +48,14 @@ export default function PrivacyPage() {
             Your date of birth is processed only inside your browser tab. It is never transmitted to us, stored,
             or placed in a share link.
           </li>
-          <li>We run no analytics and no tracking pixels, and we set no first-party cookies.</li>
           <li>
-            Google AdSense loads on every page and may set cookies or similar identifiers to serve, limit and
-            measure ads. That is the only third-party script on the site.
+            We use Google Analytics 4 to count page views and see which guides are read, in aggregate. It is
+            never given anything you type into the calculator.
+          </li>
+          <li>
+            Google AdSense loads on every page, and it and Google Analytics 4 may set cookies or similar
+            identifiers for advertising, ad measurement and traffic statistics. Those two are the only
+            third-party scripts on the site.
           </li>
           <li>If you email us, we receive your email address and whatever you write — nothing more.</li>
         </ul>
@@ -69,8 +74,38 @@ export default function PrivacyPage() {
           chose. Closing or reloading the page discards everything you typed.
         </p>
         <p>
-          The advertising script described below runs in the same page, as ad scripts do on most websites, but we
-          do not pass your calculator input to it and the input is never part of a URL that is requested.
+          The analytics and advertising scripts described below run in the same page, as they do on most
+          websites, but neither is given your calculator input: a typed date stays in the browser and is never
+          part of a URL that is requested.
+        </p>
+
+        <h2>Analytics (Google Analytics 4)</h2>
+        <p>
+          We use Google Analytics 4 to understand, in aggregate, how many people visit the site and which pages
+          they read. The script records standard measurement data such as the page viewed, the referring site,
+          approximate location derived from your IP address, browser and device type, and interactions such as
+          outbound link clicks. We use the reports only to decide what to improve or expand; we do not try to
+          identify individual readers or build profiles of them.
+        </p>
+        <p>
+          Analytics receives nothing you type into the calculator — your date of birth never leaves the browser
+          tab. Measurement data is tied to a random client identifier stored in a first-party cookie rather than
+          to your name. Google states that Google Analytics 4 does not log or store IP addresses.
+        </p>
+        <p>
+          You can block analytics by refusing or deleting cookies in your browser, using a content blocker, or
+          installing the{" "}
+          <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
+            Google Analytics opt-out browser add-on
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          . The guides and the calculator keep working either way. Google&rsquo;s handling of measurement data
+          is described in the{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Google Privacy Policy
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          .
         </p>
 
         <h2>Advertising (Google AdSense)</h2>
@@ -127,10 +162,11 @@ export default function PrivacyPage() {
 
         <h2>Cookies</h2>
         <p>
-          We set no first-party cookies. The third parties described above (Google, through AdSense) may set
-          cookies or use local storage in your browser for advertising purposes, unless you block them or opt
-          out as described above. You can also block or delete cookies through your browser settings; the
-          editorial pages and the calculator keep working if you do.
+          We set no first-party cookies of our own. The third parties described above may set cookies or use
+          local storage in your browser unless you block them or opt out as described above: Google Analytics 4
+          uses first-party cookies (for example <code>_ga</code>) to distinguish visitors for aggregate
+          statistics, and Google AdSense uses cookies for advertising purposes. You can also block or delete
+          cookies through your browser settings; the editorial pages and the calculator keep working if you do.
         </p>
 
         <h2>Server logs and hosting</h2>
@@ -160,19 +196,20 @@ export default function PrivacyPage() {
 
         <h2>Your choices and rights</h2>
         <p>
-          Because the calculator does not transmit data and we run no analytics, we hold almost nothing about
-          you. If you have emailed us and would like your message and address corrected or deleted, write to{" "}
+          Because the calculator does not transmit data, we set no cookies of our own and analytics is
+          aggregated, we hold almost nothing about you. If you have emailed us and would like your message and
+          address corrected or deleted, write to{" "}
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>. Depending on where you
           live, you may also have rights under privacy laws such as the GDPR or UK GDPR; we respond to valid
-          requests as required by those laws. For advertising choices, use the Google and aboutads.info links
-          above.
+          requests as required by those laws. For advertising and analytics choices, use the links and browser
+          controls described above.
         </p>
 
         <h2>Changes to this policy</h2>
         <p>
-          If the site&rsquo;s use of data changes — for example if analytics is ever added, or an email newsletter
-          is offered — this page will be updated before the change takes effect and the effective date above
-          will be revised. Substantive changes will be described on the{" "}
+          If the site&rsquo;s use of data changes — for example if another third-party service is added or an
+          email newsletter is offered — this page will be updated before the change takes effect and the
+          effective date above will be revised. Substantive changes will be described on the{" "}
           <Link href="/about">About page</Link>.
         </p>
 
