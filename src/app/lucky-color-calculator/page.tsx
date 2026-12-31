@@ -105,7 +105,14 @@ export default function CalculatorPage() {
             </li>
             <li className="flex gap-2.5">
               <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-              <span>No account, email address, birth time or birthplace is asked for — and the site loads no analytics script.</span>
+              <span>
+                No account, email address, birth time or birthplace is asked for, and the site runs no analytics.
+                The only third-party script is Google AdSense for advertising — see the{" "}
+                <Link href="/privacy" className="link-inline">
+                  privacy policy
+                </Link>
+                .
+              </span>
             </li>
           </ul>
         </div>

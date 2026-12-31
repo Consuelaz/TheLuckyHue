@@ -21,7 +21,7 @@ The product promise: show where each color recommendation comes from, label edit
 | Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/*.png` (1200×630), fallback `src/app/opengraph-image.png` |
 | Hosting | Anything that serves static files: CloudStudio sandbox, Vercel, Cloudflare Pages, OSS/CDN |
 
-No runtime dependencies beyond Next.js and React. No analytics script is loaded.
+No runtime dependencies beyond Next.js and React. No analytics script is loaded; the only third-party script is the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`.
 
 ---
 
@@ -65,7 +65,8 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | `/lucky-color-calculator/` | Static shell + client-side calculator with three modes (general, Western zodiac, Chinese zodiac); share parameters (`?tradition=western&sign=leo&theme=love` or `?tradition=chinese&pillar=ding-wei&theme=love`) are read in the browser after hydration |
 | `/about/` | Purpose, corrections policy, funding disclosure |
 | `/editorial-methodology/` | Labeling rules, review process, calendar conventions, references, corrections |
-| `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png` | Static files served from `public/` or emitted at build |
+| `/privacy/` | What is stored (almost nothing), calculator inputs, cookies and Google AdSense advertising |
+| `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png`, `/ads.txt` | Static files served from `public/` or emitted at build |
 | `404.html` | Helpful 404 for static hosts |
 
 ---

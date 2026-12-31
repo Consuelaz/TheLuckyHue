@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hexToRgb } from "@/lib/color";
 import { parseIsoDate } from "@/lib/dates";
@@ -175,5 +177,17 @@ describe("review dates", () => {
   it("keeps the site-wide review date in sync with the palette review date", () => {
     expect(siteConfig.lastReviewed).toBe(REVIEWED_AT);
     expect(parseIsoDate(siteConfig.lastReviewed).ok).toBe(true);
+  });
+});
+
+describe("ads.txt and AdSense configuration", () => {
+  it("uses a valid AdSense publisher id", () => {
+    expect(siteConfig.adsenseClient).toMatch(/^ca-pub-\d{16}$/);
+  });
+
+  it("keeps public/ads.txt in sync with the configured publisher id", () => {
+    const adsTxt = readFileSync(join(process.cwd(), "public", "ads.txt"), "utf8").trim();
+    const publisherId = siteConfig.adsenseClient?.replace(/^ca-/, "");
+    expect(adsTxt).toBe(`google.com, ${publisherId}, DIRECT, f08c47fec0942fa0`);
   });
 });

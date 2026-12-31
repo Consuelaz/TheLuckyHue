@@ -17,6 +17,7 @@ const routes: Array<{
   { path: "/2027-chinese-zodiac", changeFrequency: "monthly", priority: 0.8 },
   { path: "/editorial-methodology", changeFrequency: "yearly", priority: 0.5 },
   { path: "/about", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -12,6 +12,11 @@ export const siteConfig = {
   locale: "en_US",
   language: "en",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@theluckyhue.com",
+  /**
+   * Google AdSense publisher id. Used by the site-wide loader script in the
+   * root layout and by /ads.txt. Set to null to remove the ad script entirely.
+   */
+  adsenseClient: "ca-pub-8403146902177842" as string | null,
   /** Date of the site-wide editorial review shown in the footer. */
   lastReviewed: "2026-12-31",
   year: 2027,
@@ -57,6 +62,11 @@ export const footerNav: NavItem[] = [
     href: "/about",
     label: "About",
     description: "Why this site exists and how to send a correction.",
+  },
+  {
+    href: "/privacy",
+    label: "Privacy Policy",
+    description: "What the site stores (almost nothing), calculator inputs, and how advertising works.",
   },
 ];
 

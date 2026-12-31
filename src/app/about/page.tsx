@@ -69,9 +69,12 @@ export default function AboutPage() {
 
         <h2>How the site is funded</h2>
         <p>
-          Right now, it is not. There are no ads, affiliate links or sponsored placements on this site. If that
-          changes, sponsored content and affiliate links will be labeled where they appear, and this page will be
-          updated before they go live.
+          The site is supported by display advertising served through Google AdSense. Ads are kept separate from
+          editorial decisions: advertisers do not review, approve or influence palettes, guides, rankings or
+          corrections, and no color recommendation is paid for. There are no affiliate links or sponsored
+          placements at the moment. If either is added, it will be labeled where it appears and this page will
+          be updated before it goes live. Details of the data advertising uses are in the{" "}
+          <Link href="/privacy">privacy policy</Link>.
         </p>
 
         <h2>Corrections and contact</h2>

@@ -45,6 +45,11 @@ export const metadata: Metadata = {
     },
   },
   formatDetection: { telephone: false, address: false, email: false },
+  // Tells Google which AdSense account this site belongs to (site verification
+  // alongside the loader script below).
+  ...(siteConfig.adsenseClient
+    ? { other: { "google-adsense-account": siteConfig.adsenseClient } }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -69,6 +74,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         <SiteFooter />
         <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
+        {/*
+          Google AdSense loader. React 19 hoists async scripts with a `src` into
+          the document head during server rendering, so the static export ships
+          it in <head> of every page. Publisher id lives in src/content/site.ts.
+        */}
+        {siteConfig.adsenseClient ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsenseClient}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
       </body>
     </html>
   );
