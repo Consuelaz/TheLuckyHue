@@ -23,6 +23,7 @@ export const metadata: Metadata = buildMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: PATH,
+  ogImage: "/og/2027-lucky-colors-by-zodiac.png",
 });
 
 const crumbs: Crumb[] = [

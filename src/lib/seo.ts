@@ -7,7 +7,7 @@ export const OG_IMAGE = {
   url: "/opengraph-image.png",
   width: 1200,
   height: 630,
-  alt: "The Lucky Hue — 2027 lucky color guides with their sources showing",
+  alt: "Lucky Colors — 2027 lucky color guides with their sources showing",
 } as const;
 
 export const OG_IMAGE_ALT = OG_IMAGE.alt;
@@ -30,13 +30,15 @@ export function canonicalPath(path: string): string {
 }
 
 type BuildMetadataInput = {
-  /** Page title. Applied to the "%s | The Lucky Hue" template unless `absoluteTitle` is set. */
+  /** Page title. Applied to the "%s | Lucky Colors" template unless `absoluteTitle` is set. */
   title: string;
   description: string;
   /** Root-relative path used for the canonical URL and og:url, e.g. "/about". */
   path: string;
   /** Use the title verbatim instead of applying the layout template. */
   absoluteTitle?: boolean;
+  /** Root-relative path to a 1200x630 Open Graph image. Defaults to the site-wide card. */
+  ogImage?: string;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -45,6 +47,10 @@ type BuildMetadataInput = {
 
 export function buildMetadata(input: BuildMetadataInput): Metadata {
   const url = canonicalPath(input.path);
+  const ogImageUrl = input.ogImage ?? OG_IMAGE.url;
+  const ogAlt = input.title.includes(siteConfig.name)
+    ? input.title
+    : `${input.title} — ${siteConfig.name}`;
 
   return {
     title: input.absoluteTitle ? { absolute: input.title } : input.title,
@@ -59,7 +65,7 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
       description: input.description,
       // Set explicitly on every page: page-level openGraph objects replace the
       // layout's, which would otherwise drop the file-based OG image.
-      images: [OG_IMAGE],
+      images: [{ ...OG_IMAGE, url: ogImageUrl, alt: ogAlt }],
       ...(input.type === "article"
         ? {
             publishedTime: input.publishedTime,
@@ -71,7 +77,7 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
       card: "summary_large_image",
       title: input.title,
       description: input.description,
-      images: [OG_IMAGE.url],
+      images: [ogImageUrl],
     },
     ...(input.noIndex ? { robots: { index: false, follow: true } } : {}),
   };

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { FIVE_ELEMENT_COLORS } from "@/content/five-elements";
 import { themes } from "@/content/themes";
 import { zodiacGuides } from "@/content/zodiac";
+import { CHINESE_ZODIAC_RANGE, SEXAGENARY_PILLARS } from "./chinese-zodiac";
 import { hexToRgb } from "./color";
 import {
   calculateLuckyColors,
@@ -140,6 +142,147 @@ function sampleBirthDateFor(slug: (typeof zodiacGuides)[number]["slug"]): string
   return date;
 }
 
+describe("Chinese zodiac mode", () => {
+  it("resolves a birth date to the year pillar and pairs its two elements with the theme accent", () => {
+    const love = themes.find((t) => t.id === "love")!;
+    const result = okResult(
+      calculateLuckyColors(
+        { tradition: "chinese", theme: "love", birthDate: "1990-07-23" },
+        { today: TODAY },
+      ),
+    );
+    expect(result.mode).toBe("chinese");
+    expect(result.pillar).toBe("geng-wu");
+    expect(result.heading).toBe("Metal Horse · Love");
+    expect(result.subtitle).toContain("庚午");
+    expect(result.subtitle).toContain("Geng Wu");
+    expect(result.colors).toHaveLength(3);
+    expect(result.colors[0]).toEqual(FIVE_ELEMENT_COLORS.Metal);
+    expect(result.colors[1]).toEqual(FIVE_ELEMENT_COLORS.Fire);
+    expect(result.colors[2]?.hex).toBe(love.accent.hex);
+    expect(result.shareQuery).toBe("tradition=chinese&pillar=geng-wu&theme=love");
+    expect(result.methodNote).toMatch(/Lunar New Year/i);
+    expect(result.methodNote).toMatch(/not a prediction/i);
+    expect(result.summary).toContain("Metal Horse");
+  });
+
+  it("switches zodiac year at Lunar New Year, not at January 1", () => {
+    const LATER = { year: 2030, month: 6, day: 1 };
+    const sign = (birthDate: string) =>
+      okResult(
+        calculateLuckyColors({ tradition: "chinese", theme: "calm", birthDate }, { today: LATER }),
+      ).heading;
+
+    expect(sign("2027-01-01")).toBe("Fire Horse · Calm");
+    expect(sign("2027-02-05")).toBe("Fire Horse · Calm");
+    expect(sign("2027-02-06")).toBe("Fire Goat · Calm");
+    expect(sign("2027-12-31")).toBe("Fire Goat · Calm");
+    expect(sign("2028-01-25")).toBe("Fire Goat · Calm");
+    expect(sign("2028-01-26")).toBe("Earth Monkey · Calm");
+    // A year where Lunar New Year comes after the start of spring (Li Chun 2000-02-04, CNY 2000-02-05)
+    expect(sign("2000-02-04")).toBe("Earth Rabbit · Calm");
+    expect(sign("2000-02-05")).toBe("Metal Dragon · Calm");
+    expect(sign("1984-02-02")).toBe("Wood Rat · Calm");
+    expect(sign("1900-01-31")).toBe("Metal Rat · Calm");
+  });
+
+  it("rejects birth dates outside the validated conversion range with a clear message", () => {
+    const tooEarly = calculateLuckyColors(
+      { tradition: "chinese", theme: "calm", birthDate: "1900-01-30" },
+      { today: TODAY },
+    );
+    expect(tooEarly.ok).toBe(false);
+    if (!tooEarly.ok) expect(tooEarly.errors.birthDate).toBe(
+      "Chinese zodiac mode supports birth dates from January 31, 1900 to December 31, 2099.",
+    );
+
+    const tooLate = calculateLuckyColors(
+      { tradition: "chinese", theme: "calm", birthDate: "2100-06-01" },
+      { today: { year: 2100, month: 12, day: 31 } },
+    );
+    expect(tooLate.ok).toBe(false);
+    if (!tooLate.ok) expect(tooLate.errors.birthDate).toMatch(/January 31, 1900 to December 31, 2099/);
+
+    expect(CHINESE_ZODIAC_RANGE).toEqual({ earliestDate: "1900-01-31", latestDate: "2099-12-31" });
+  });
+
+  it("requires a birth date and rejects future dates", () => {
+    const missing = calculateLuckyColors({ tradition: "chinese", theme: "calm", birthDate: "" }, { today: TODAY });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.errors.birthDate).toMatch(/date of birth/i);
+
+    const future = calculateLuckyColors(
+      { tradition: "chinese", theme: "calm", birthDate: "2027-01-01" },
+      { today: TODAY },
+    );
+    expect(future.ok).toBe(false);
+    if (!future.ok) expect(future.errors.birthDate).toMatch(/future/i);
+  });
+
+  it("builds a complete, valid result for every one of the 60 pillars", () => {
+    const seenHeadings = new Set<string>();
+    for (const pillar of SEXAGENARY_PILLARS) {
+      const theme = themes[pillar.cycleIndex % themes.length]!;
+      const result = resolveSharedResult({ tradition: "chinese", pillar: pillar.slug, theme: theme.id });
+      expect(result, pillar.slug).not.toBeNull();
+      expect(result?.mode).toBe("chinese");
+      expect(result?.pillar).toBe(pillar.slug);
+      expect(result?.colors).toHaveLength(3);
+      expect(new Set(result?.colors.map((c) => c.hex)).size).toBeGreaterThanOrEqual(2);
+      for (const color of result?.colors ?? []) {
+        expect(hexToRgb(color.hex), `${pillar.slug}: ${color.name}`).not.toBeNull();
+      }
+      seenHeadings.add(`${result?.heading}`);
+    }
+    expect(seenHeadings.size).toBe(60);
+  });
+
+  it("never puts the birth date in the Chinese share link", () => {
+    const result = okResult(
+      calculateLuckyColors(
+        { tradition: "chinese", theme: "career", birthDate: "1984-11-09" },
+        { today: TODAY },
+      ),
+    );
+    const path = sharePathFor(result);
+    expect(path).toBe("/lucky-color-calculator/?tradition=chinese&pillar=jia-zi&theme=career");
+    for (const fragment of ["1984", "11-09", "birth", "date"]) {
+      expect(path.toLowerCase()).not.toContain(fragment.toLowerCase());
+    }
+    expect(Object.keys(Object.fromEntries(new URLSearchParams(result.shareQuery))).sort()).toEqual([
+      "pillar",
+      "theme",
+      "tradition",
+    ]);
+  });
+
+  it("round-trips a shared Chinese result from the pillar alone", () => {
+    const original = okResult(
+      calculateLuckyColors(
+        { tradition: "chinese", theme: "creativity", birthDate: "1996-08-15" },
+        { today: TODAY },
+      ),
+    );
+    const params = Object.fromEntries(new URLSearchParams(original.shareQuery));
+    const restored = resolveSharedResult(params);
+    expect(restored).not.toBeNull();
+    expect(restored?.heading).toBe(original.heading);
+    expect(restored?.colors).toEqual(original.colors);
+    expect(restored?.pillar).toBe(original.pillar);
+    expect(restored?.shareQuery).toBe(original.shareQuery);
+  });
+
+  it("rejects unknown or impossible pillar ids in share links", () => {
+    expect(resolveSharedResult({ tradition: "chinese", theme: "calm", pillar: "jia-chou" })).toBeNull();
+    expect(resolveSharedResult({ tradition: "chinese", theme: "calm", pillar: "ding-wei-extra" })).toBeNull();
+    expect(resolveSharedResult({ tradition: "chinese", theme: "calm", pillar: "dragon" })).toBeNull();
+    expect(resolveSharedResult({ tradition: "chinese", theme: "calm" })).toBeNull();
+    expect(resolveSharedResult({ tradition: "chinese", theme: "calm", pillar: "ding-wei" })?.heading).toBe(
+      "Fire Goat · Calm",
+    );
+  });
+});
+
 describe("validation", () => {
   it("requires a theme", () => {
     const outcome = calculateLuckyColors({ tradition: "general", theme: "" }, { today: TODAY });
@@ -152,7 +295,7 @@ describe("validation", () => {
     expect(badTheme.ok).toBe(false);
     if (!badTheme.ok) expect(badTheme.errors.theme).toBeTruthy();
 
-    const badTradition = calculateLuckyColors({ tradition: "chinese", theme: "calm" }, { today: TODAY });
+    const badTradition = calculateLuckyColors({ tradition: "mayan", theme: "calm" }, { today: TODAY });
     expect(badTradition.ok).toBe(false);
     if (!badTradition.ok) expect(badTradition.errors.tradition).toBeTruthy();
   });
@@ -189,11 +332,16 @@ describe("validation", () => {
     expect(today.sign).toBe("capricorn");
   });
 
-  it("keeps the Chinese zodiac option visible but disabled", () => {
+  it("offers all three traditions as available options", () => {
     const chinese = traditionOptions.find((o) => o.id === "chinese");
     expect(chinese).toBeDefined();
-    expect(chinese?.available).toBe(false);
-    expect(traditionOptions.filter((o) => o.available).map((o) => o.id)).toEqual(["western", "general"]);
+    expect(chinese?.available).toBe(true);
+    expect(chinese?.description).toMatch(/Lunar New Year/i);
+    expect(traditionOptions.filter((o) => o.available).map((o) => o.id)).toEqual([
+      "western",
+      "chinese",
+      "general",
+    ]);
   });
 });
 

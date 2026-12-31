@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import { compareDates, parseIsoDate } from "./dates";
 import {
   CHINESE_NEW_YEAR_DATES,
-  HEAVENLY_STEMS,
+  CHINESE_ZODIAC_RANGE,
   EARTHLY_BRANCHES,
+  HEAVENLY_STEMS,
+  SEXAGENARY_PILLARS,
   getChineseNewYear,
   getChineseZodiacYearForDate,
   getChineseZodiacYearInfo,
+  getPillarBySlug,
+  getPillarForGregorianYear,
+  isWithinChineseZodiacRange,
   listChineseZodiacYears,
   zodiacYear2027,
 } from "./chinese-zodiac";
@@ -17,13 +22,16 @@ function isoDate(value: string) {
   return parsed.date;
 }
 
-describe("Lunar New Year table", () => {
+describe("Lunar New Year table (1900–2100)", () => {
   const years = Object.keys(CHINESE_NEW_YEAR_DATES).map(Number).sort((a, b) => a - b);
 
-  it("covers 2020 to 2035 without gaps", () => {
-    expect(years[0]).toBe(2020);
-    expect(years[years.length - 1]).toBe(2035);
-    expect(years).toHaveLength(16);
+  it("covers 1900 to 2100 without gaps", () => {
+    expect(years[0]).toBe(1900);
+    expect(years[years.length - 1]).toBe(2100);
+    expect(years).toHaveLength(201);
+    for (let i = 0; i < years.length; i += 1) {
+      expect(years[i], `year at index ${i}`).toBe(1900 + i);
+    }
   });
 
   it("contains valid dates that fall between January 21 and February 20", () => {
@@ -46,9 +54,18 @@ describe("Lunar New Year table", () => {
     }
   });
 
-  it("has the published 2027 date: Saturday, February 6, 2027", () => {
+  it("matches published anchor dates across the range", () => {
+    expect(CHINESE_NEW_YEAR_DATES[1900]).toBe("1900-01-31");
+    expect(CHINESE_NEW_YEAR_DATES[1984]).toBe("1984-02-02");
+    expect(CHINESE_NEW_YEAR_DATES[1990]).toBe("1990-01-27");
+    expect(CHINESE_NEW_YEAR_DATES[2000]).toBe("2000-02-05");
+    expect(CHINESE_NEW_YEAR_DATES[2024]).toBe("2024-02-10");
+    expect(CHINESE_NEW_YEAR_DATES[2025]).toBe("2025-01-29");
+    expect(CHINESE_NEW_YEAR_DATES[2026]).toBe("2026-02-17");
     expect(CHINESE_NEW_YEAR_DATES[2027]).toBe("2027-02-06");
     expect(CHINESE_NEW_YEAR_DATES[2028]).toBe("2028-01-26");
+    expect(CHINESE_NEW_YEAR_DATES[2035]).toBe("2035-02-08");
+    expect(CHINESE_NEW_YEAR_DATES[2100]).toBe("2100-02-09");
   });
 });
 
@@ -62,6 +79,7 @@ describe("2027 = Ding Wei, the Fire Goat", () => {
     expect(zodiacYear2027.branch.element).toBe("Earth");
     expect(zodiacYear2027.englishName).toBe("Fire Goat");
     expect(zodiacYear2027.cycleIndex).toBe(43);
+    expect(zodiacYear2027.slug).toBe("ding-wei");
   });
 
   it("starts on 2027-02-06 and ends on 2028-01-25", () => {
@@ -98,45 +116,108 @@ describe("Lunar New Year boundary handling", () => {
     expect(monkey?.gregorianYear).toBe(2028);
     expect(monkey?.animal).toBe("Monkey");
     expect(monkey?.hanziName).toBe("戊申");
+    expect(monkey?.englishName).toBe("Earth Monkey");
+  });
+
+  it("handles the 2000 boundary where Li Chun precedes Lunar New Year", () => {
+    const before = getChineseZodiacYearForDate(isoDate("2000-02-04"));
+    expect(before?.gregorianYear).toBe(1999);
+    expect(before?.englishName).toBe("Earth Rabbit");
+    const after = getChineseZodiacYearForDate(isoDate("2000-02-05"));
+    expect(after?.gregorianYear).toBe(2000);
+    expect(after?.englishName).toBe("Metal Dragon");
+    expect(after?.hanziName).toBe("庚辰");
   });
 
   it("maps other known years correctly", () => {
+    expect(getChineseZodiacYearInfo(1984)?.hanziName).toBe("甲子");
+    expect(getChineseZodiacYearInfo(1984)?.englishName).toBe("Wood Rat");
     expect(getChineseZodiacYearInfo(2020)?.englishName).toBe("Metal Rat");
     expect(getChineseZodiacYearInfo(2024)?.englishName).toBe("Wood Dragon");
     expect(getChineseZodiacYearInfo(2024)?.hanziName).toBe("甲辰");
     expect(getChineseZodiacYearInfo(2025)?.englishName).toBe("Wood Snake");
     expect(getChineseZodiacYearInfo(2026)?.englishName).toBe("Fire Horse");
     expect(getChineseZodiacYearInfo(2026)?.hanziName).toBe("丙午");
+    expect(getChineseZodiacYearInfo(2099)?.hanziName).toBe("己未");
   });
 
-  it("returns null outside the documented table instead of guessing", () => {
-    expect(getChineseZodiacYearForDate(isoDate("2019-06-01"))).toBeNull();
-    expect(getChineseZodiacYearForDate(isoDate("2020-01-24"))).toBeNull(); // before CNY 2020, needs 2019 table
-    expect(getChineseZodiacYearForDate(isoDate("2035-02-07"))).not.toBeNull();
-    expect(getChineseZodiacYearForDate(isoDate("2035-02-08"))).toBeNull(); // needs CNY 2036
-    expect(getChineseZodiacYearInfo(2035)).toBeNull();
-    expect(getChineseZodiacYearInfo(2019)).toBeNull();
-    expect(getChineseNewYear(2036)).toBeNull();
+  it("resolves the documented range and returns null outside it instead of guessing", () => {
+    expect(CHINESE_ZODIAC_RANGE).toEqual({ earliestDate: "1900-01-31", latestDate: "2099-12-31" });
+
+    expect(getChineseZodiacYearForDate(isoDate("1900-01-31"))?.gregorianYear).toBe(1900);
+    expect(getChineseZodiacYearForDate(isoDate("1900-01-31"))?.englishName).toBe("Metal Rat");
+    expect(getChineseZodiacYearForDate(isoDate("1900-01-30"))).toBeNull();
+
+    expect(getChineseZodiacYearForDate(isoDate("2099-12-31"))?.gregorianYear).toBe(2099);
+    expect(getChineseZodiacYearForDate(isoDate("2100-01-01"))).toBeNull();
+    expect(getChineseZodiacYearForDate(isoDate("2100-02-09"))).toBeNull();
+    expect(getChineseZodiacYearForDate({ year: 1899, month: 12, day: 31 })).toBeNull();
+
+    expect(getChineseZodiacYearInfo(1899)).toBeNull();
+    expect(getChineseZodiacYearInfo(2100)).toBeNull();
+    expect(getChineseNewYear(1899)).toBeNull();
+    expect(getChineseNewYear(2101)).toBeNull();
+
+    expect(isWithinChineseZodiacRange(isoDate("1900-01-31"))).toBe(true);
+    expect(isWithinChineseZodiacRange(isoDate("1900-01-30"))).toBe(false);
+    expect(isWithinChineseZodiacRange(isoDate("2099-12-31"))).toBe(true);
+    expect(isWithinChineseZodiacRange(isoDate("2100-01-01"))).toBe(false);
+  });
+
+  it("every day of a sample of years resolves to a consistent year", () => {
+    for (const year of [1900, 1984, 2000, 2027, 2099]) {
+      const start = Date.UTC(year, 0, 1);
+      const end = Date.UTC(year + 1, 0, 1);
+      for (let ts = start; ts < end; ts += 24 * 60 * 60 * 1000) {
+        const parts = new Date(ts);
+        const date = { year: parts.getUTCFullYear(), month: parts.getUTCMonth() + 1, day: parts.getUTCDate() };
+        const info = getChineseZodiacYearForDate(date);
+        if (!isWithinChineseZodiacRange(date)) {
+          expect(info, JSON.stringify(date)).toBeNull();
+        } else {
+          expect(info, JSON.stringify(date)).not.toBeNull();
+          expect([year - 1, year]).toContain(info?.gregorianYear);
+        }
+      }
+    }
   });
 });
 
-describe("sexagenary cycle helpers", () => {
-  it("has ten stems and twelve branches", () => {
+describe("sexagenary cycle and pillars", () => {
+  it("has ten stems, twelve branches and sixty pillars", () => {
     expect(HEAVENLY_STEMS).toHaveLength(10);
     expect(EARTHLY_BRANCHES).toHaveLength(12);
+    expect(SEXAGENARY_PILLARS).toHaveLength(60);
+    expect(SEXAGENARY_PILLARS[0]?.slug).toBe("jia-zi");
+    expect(SEXAGENARY_PILLARS[0]?.cycleIndex).toBe(0);
+    expect(SEXAGENARY_PILLARS[43]?.slug).toBe("ding-wei");
+    expect(new Set(SEXAGENARY_PILLARS.map((p) => p.slug)).size).toBe(60);
   });
 
-  it("advances exactly one step per year across the table", () => {
-    expect(getChineseZodiacYearInfo(2020)?.cycleIndex).toBe(36); // 1984 + 36 = 2020
-    expect(getChineseZodiacYearInfo(2027)?.cycleIndex).toBe(43);
-    expect(getChineseZodiacYearInfo(2034)?.cycleIndex).toBe(50);
-
-    const years = listChineseZodiacYears(2020, 2034);
-    for (let i = 1; i < years.length; i += 1) {
-      expect(years[i]!.cycleIndex, `${years[i]!.gregorianYear}`).toBe(years[i - 1]!.cycleIndex + 1);
-      expect(years[i]!.stem.hanzi).not.toBe(years[i - 1]!.stem.hanzi);
-      expect(years[i]!.branch.hanzi).not.toBe(years[i - 1]!.branch.hanzi);
+  it("repeats the same pillar every 60 years", () => {
+    for (const year of [1900, 1967, 2027, 2044, 2087]) {
+      const pillar = getPillarForGregorianYear(year);
+      expect(pillar.hanziName, `${year}`).toBe(year === 2044 ? "甲子" : year === 1900 ? "庚子" : "丁未");
     }
+    expect(getChineseZodiacYearInfo(1967)?.hanziName).toBe(getChineseZodiacYearInfo(2027)?.hanziName);
+    expect(getChineseZodiacYearInfo(1984)?.hanziName).toBe("甲子");
+    expect(getChineseZodiacYearInfo(2044)?.hanziName).toBe("甲子");
+  });
+
+  it("round-trips every pillar through its slug", () => {
+    for (const pillar of SEXAGENARY_PILLARS) {
+      expect(getPillarBySlug(pillar.slug)?.cycleIndex, pillar.slug).toBe(pillar.cycleIndex);
+      expect(getPillarBySlug(pillar.slug.toUpperCase())?.cycleIndex, pillar.slug).toBe(pillar.cycleIndex);
+    }
+  });
+
+  it("rejects unknown or impossible pillar slugs", () => {
+    expect(getPillarBySlug("jia-chou")).toBeNull(); // Yang stem cannot pair with an even branch index
+    expect(getPillarBySlug("yi-zi")).toBeNull();
+    expect(getPillarBySlug("ding-wei-extra")).toBeNull();
+    expect(getPillarBySlug("dragon")).toBeNull();
+    expect(getPillarBySlug("")).toBeNull();
+    expect(getPillarBySlug("jia-zi")).toEqual(SEXAGENARY_PILLARS[0]);
   });
 
   it("lists consecutive years for lookup tables", () => {

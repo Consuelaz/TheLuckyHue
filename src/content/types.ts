@@ -1,5 +1,5 @@
 /**
- * Shared content model for The Lucky Hue.
+ * Shared content model for Lucky Colors.
  *
  * Every published palette carries its provenance:
  * - "traditional": applies a documented cultural/calendar system (source cited).

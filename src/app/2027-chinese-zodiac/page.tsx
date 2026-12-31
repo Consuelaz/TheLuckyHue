@@ -22,6 +22,7 @@ export const metadata: Metadata = buildMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: PATH,
+  ogImage: "/og/2027-chinese-zodiac.png",
   type: "article",
   publishedTime: REVIEWED_AT,
   modifiedTime: REVIEWED_AT,
@@ -172,12 +173,27 @@ export default function ChineseZodiacPage() {
             Lunar New Year date list
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
+          ; the 24 solar terms, including Li Chun (spring commences), are defined by the{" "}
+          <a href={sources.hkoSolarTerms.url} target="_blank" rel="noopener noreferrer" className="link-inline">
+            Hong Kong Observatory
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          and tabulated with dates in its{" "}
+          <a href={sources.hkoSolarTermDates.url} target="_blank" rel="noopener noreferrer" className="link-inline">
+            solar-term tables
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
           ; the 2027 Li Chun date and the “year without Li Chun” pattern are covered in{" "}
           <a href={sources.gmwNoSpringYear.url} target="_blank" rel="noopener noreferrer" className="link-inline">
             this Guangming report
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-          .
+          ; the{" "}
+          <a href={sources.britannicaChineseZodiac.url} target="_blank" rel="noopener noreferrer" className="link-inline">
+            Britannica entry on the Chinese zodiac
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          summarises the 12-animal and 60-year cycles.
         </p>
       </section>
 
@@ -315,23 +331,25 @@ export default function ChineseZodiacPage() {
         </div>
       </section>
 
-      {/* Why not in calculator */}
+      {/* In the calculator */}
       <section className="mt-16 max-w-3xl" aria-labelledby="conversion-heading">
         <h2 id="conversion-heading" className="font-display text-3xl leading-tight text-ink">
-          Why the calculator does not convert birth dates to Chinese zodiac yet
+          Using the Chinese zodiac in the calculator
         </h2>
         <div className="prose-editorial mt-4">
           <p>
             Converting a birth date to a Chinese zodiac animal means resolving which zodiac year that exact date
-            falls in — including the days before Lunar New Year and dates near Li Chun. Our{" "}
-            <Link href="/lucky-color-calculator">lucky color calculator</Link> therefore leaves the Chinese
-            zodiac option disabled until that conversion is implemented and tested properly, rather than
-            guessing from the birth year.
+            falls in — including the days before Lunar New Year. The{" "}
+            <Link href="/lucky-color-calculator">lucky color calculator</Link> does this with a Lunar New Year
+            table covering 1900 to 2100, so a date before the new year belongs to the previous animal: in 2027,
+            February 5 is still a Fire Horse while February 6 is a Fire Goat.
           </p>
           <p>
-            The zodiac-year table behind this page covers Lunar New Year dates from 2020 to 2035 and is checked
-            against published calendar sources. That is enough to explain 2027 precisely; it is not yet a
-            complete birth-date converter, so we do not present it as one.
+            The calculator then applies the five-color pairings described above: the stem’s element gives one
+            color, the branch’s element another, and the theme you choose adds a third. It is a literal reading
+            of the five-color system, not a BaZi chart, and it uses the lunar boundary — so for the few days
+            between Li Chun and Lunar New Year in some years, a solar-term system may name a different animal.
+            Every result card says so.
           </p>
         </div>
       </section>

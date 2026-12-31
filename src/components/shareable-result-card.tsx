@@ -76,9 +76,7 @@ export function ShareableResultCard({ result }: { result: CalculatorResult }) {
       <h2 id="result-heading" className="mt-2 font-display text-3xl leading-tight text-ink sm:text-4xl">
         {result.heading}
       </h2>
-      <p className="mt-2 text-sm text-ink-soft">
-        {result.mode === "western" ? "Western zodiac + theme accent" : "General inspiration — no birth date needed"}
-      </p>
+      <p className="mt-2 text-sm text-ink-soft">{result.subtitle}</p>
 
       <div className="mt-6">
         <ColorPalette colors={result.colors} columns={3} />

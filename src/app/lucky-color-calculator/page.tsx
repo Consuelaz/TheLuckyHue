@@ -19,6 +19,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     "Pick a theme for a general palette or enter a birth date for a Western zodiac card. Deterministic, clearly labeled, and the share link never includes your birth date.",
   path: PATH,
+  ogImage: "/og/lucky-color-calculator.png",
 });
 
 const crumbs: Crumb[] = [
@@ -39,8 +40,8 @@ export default function CalculatorPage() {
         <h1 className="mt-3 font-display text-4xl leading-[1.1] text-ink sm:text-5xl">Lucky Color Calculator</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           Choose a theme for a general color palette, or add your date of birth to build a card from your Western
-          zodiac sign. The result is calculated in your browser from a small, published data table — and the
-          share link never contains your birth date.
+          zodiac sign or your Chinese zodiac year. The result is calculated in your browser from small, published
+          data tables — and the share link never contains your birth date.
         </p>
       </header>
 
@@ -57,15 +58,15 @@ export default function CalculatorPage() {
           {[
             {
               title: "1 · Read your choices",
-              body: "A theme (love, career, creativity or calm) is required. A date of birth is only needed for the Western zodiac mode.",
+              body: "A theme (love, career, creativity or calm) is required. A date of birth is only needed for the Western or Chinese zodiac modes.",
             },
             {
               title: "2 · Look up, don’t guess",
-              body: "General mode returns the editorial palette for your theme. Zodiac mode maps your date to a sign with a fixed boundary table, then adds the theme accent to the sign’s two colors.",
+              body: "General mode returns the editorial palette for your theme. Western mode maps your date to a sign with a fixed date table and adds the theme accent to the sign’s two colors. Chinese mode resolves the zodiac year at Lunar New Year and uses the five-color elements of its stem and branch.",
             },
             {
               title: "3 · Explain and link",
-              body: "Every card states the method, the sign’s date range, the review date and the entertainment caveat — and gives you a link with only tradition, sign and theme.",
+              body: "Every card states the method, the relevant date range or stem-branch, the review date and the entertainment caveat — and gives you a link with only tradition, sign or pillar, and theme.",
             },
           ].map((step) => (
             <li key={step.title} className="card-surface p-5">
@@ -75,7 +76,7 @@ export default function CalculatorPage() {
           ))}
         </ol>
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          The sign table, palettes and boundary conventions are documented on the{" "}
+          The date tables, palettes and boundary conventions are documented on the{" "}
           <Link href="/editorial-methodology" className="link-inline">
             editorial methodology
           </Link>{" "}
@@ -97,7 +98,10 @@ export default function CalculatorPage() {
             </li>
             <li className="flex gap-2.5">
               <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-              <span>It is never placed in the URL. The share link carries only tradition, sign and theme.</span>
+              <span>
+                It is never placed in the URL. The share link carries only the tradition, your Western sign or
+                60-year pillar, and the theme.
+              </span>
             </li>
             <li className="flex gap-2.5">
               <span aria-hidden="true" className="mt-[0.5rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />

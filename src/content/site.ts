@@ -1,6 +1,6 @@
 export const siteConfig = {
-  name: "The Lucky Hue",
-  shortName: "Lucky Hue",
+  name: "Lucky Colors",
+  shortName: "Lucky Colors",
   /**
    * Canonical origin. Defaults to the production domain; override with
    * NEXT_PUBLIC_SITE_URL for preview deployments or local staging.
@@ -64,4 +64,4 @@ export const entertainmentDisclaimerShort =
   "For cultural exploration and entertainment only. Color interpretations vary by tradition and are not scientific predictions.";
 
 export const entertainmentDisclaimerFull =
-  "The Lucky Hue treats astrology, zodiac traditions and color symbolism as cultural and entertainment traditions. Nothing here is a prediction, and no color is claimed to bring wealth, health, love or good luck. Different schools and practitioners disagree with each other — where that happens, we say so.";
+  "Lucky Colors treats astrology, zodiac traditions and color symbolism as cultural and entertainment traditions. Nothing here is a prediction, and no color is claimed to bring wealth, health, love or good luck. Different schools and practitioners disagree with each other — where that happens, we say so.";

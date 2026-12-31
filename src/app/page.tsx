@@ -9,11 +9,12 @@ import { formatLongDate } from "@/lib/dates";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "The Lucky Hue — 2027 Lucky Color Guides & Calculator",
+  title: "Lucky Colors — 2027 Lucky Color Guides & Calculator",
   description:
     "Explore 2027 lucky colors by tradition: Chinese five-color symbolism for the Ding Wei year and clearly labeled editorial palettes. Then make a shareable color card for fun.",
   path: "/",
   absoluteTitle: true,
+  ogImage: "/og/home.png",
 });
 
 const guideCards = [

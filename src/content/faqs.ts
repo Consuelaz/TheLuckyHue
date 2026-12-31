@@ -14,7 +14,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "How does the calculator decide my colors?",
     answer:
-      "Pick a theme for a general palette, or enter a date of birth to find your Western zodiac sign and combine its editorial palette with the theme accent. The calculation is a small, deterministic date lookup: no account, no AI prediction, and your birth date never leaves your browser.",
+      "Pick a theme for a general palette, or enter a date of birth to use the Western zodiac or Chinese zodiac mode. Western mode combines a sign's editorial palette with the theme accent; Chinese mode pairs the five-color elements of the zodiac year's stem and branch with the theme accent. The calculation is a small, deterministic lookup: no account, no AI prediction, and your birth date never leaves your browser.",
   },
 ];
 
@@ -91,16 +91,16 @@ export const calculatorFaqs: FaqItem[] = [
   {
     question: "What does the calculator do with my date of birth?",
     answer:
-      "Nothing leaves your browser. The page has no server action for the form, stores nothing and puts only a sign and theme into the link you copy. There is no account, no email, and no analytics call carrying your date.",
+      "Nothing leaves your browser. The page has no server endpoint for the form, stores nothing and puts only non-personal values into the link you copy: a Western sign or a 60-year stem-branch pillar, a theme, and the tradition. There is no account, no email, and no analytics call carrying your date.",
   },
   {
-    question: "Why is the Chinese zodiac option disabled?",
+    question: "How does the Chinese zodiac mode work?",
     answer:
-      "It needs a validated lunar-calendar conversion for every birth date, including people born before Lunar New Year. We maintain a verified Lunar New Year table for 2020–2035 but have not yet built and tested the full conversion, so the option is disabled rather than approximated.",
+      "Your date is checked against a Lunar New Year table covering 1900 to 2100, so dates before the new year correctly fall in the previous zodiac year — February 5, 2027 is still a Fire Horse, February 6 is a Fire Goat. The stem and branch of that year come from the 60-year cycle, and the five-color system gives one color for the stem's element and one for the branch's, plus your theme accent. It is not a BaZi chart, and days between Li Chun and Lunar New Year can differ under solar-term systems.",
   },
   {
     question: "How is my result calculated?",
     answer:
-      "General mode returns the editorial palette for the theme you picked. Western zodiac mode maps your date to a sign with a fixed date table, then adds the theme's accent color to the sign's two editorial colors. No randomness, no AI model and no birth chart is involved.",
+      "General mode returns the editorial palette for the theme you picked. Western zodiac mode maps your date to a sign with a fixed date table, then adds the theme accent to the sign's two editorial colors. Chinese zodiac mode resolves the zodiac year at Lunar New Year and pairs the five-color correspondences of its stem and branch with the theme accent. No randomness, no AI model and no birth chart is involved.",
   },
 ];

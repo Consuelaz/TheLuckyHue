@@ -27,6 +27,7 @@ export const metadata: Metadata = buildMetadata({
   title: TITLE,
   description: DESCRIPTION,
   path: PATH,
+  ogImage: "/og/2027-lucky-colors.png",
   type: "article",
   publishedTime: REVIEWED_AT,
   modifiedTime: REVIEWED_AT,
@@ -182,7 +183,7 @@ export default function LuckyColors2027Page() {
             provenance={editorialRecommendation.provenance}
             title="How the editorial palette was chosen"
             reviewedAt={editorialRecommendation.reviewedAt}
-            sourceName="Editorial team of The Lucky Hue"
+            sourceName="Editorial team of Lucky Colors"
             caveat={editorialRecommendation.disclaimer}
           >
             <p>{editorialRecommendation.methodology}</p>

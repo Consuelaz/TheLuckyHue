@@ -9,6 +9,8 @@ import {
   recommendations2027,
   REVIEWED_AT,
 } from "./recommendations";
+import { FIVE_ELEMENT_COLORS, FIVE_ELEMENT_PALETTE } from "./five-elements";
+import { siteConfig } from "./site";
 import { themes } from "./themes";
 import type { Recommendation } from "./types";
 import { getZodiacRecommendation, zodiacGuides } from "./zodiac";
@@ -145,5 +147,33 @@ describe("editorial copy", () => {
 
   it("uses a valid review date", () => {
     expect(REVIEWED_AT).toBe("2026-12-31");
+  });
+});
+
+describe("five-element colors", () => {
+  it("defines one valid color for each of the five phases", () => {
+    expect(Object.keys(FIVE_ELEMENT_COLORS).sort()).toEqual(["Earth", "Fire", "Metal", "Water", "Wood"]);
+    expect(FIVE_ELEMENT_PALETTE).toHaveLength(5);
+    for (const color of FIVE_ELEMENT_PALETTE) {
+      expect(hexToRgb(color.hex), color.name).not.toBeNull();
+      expect(color.hex, color.name).toBe(color.hex.toUpperCase());
+      expect(color.meaning.length, color.name).toBeGreaterThan(40);
+      expect(color.usageTips?.length ?? 0, color.name).toBeGreaterThanOrEqual(1);
+    }
+    expect(new Set(FIVE_ELEMENT_PALETTE.map((c) => c.hex)).size).toBe(5);
+  });
+
+  it("keeps the Fire and Earth colors identical to the 2027 five-color palette", () => {
+    const byName = new Map(fiveColorRecommendation.colors.map((c) => [c.name, c.hex]));
+    expect(byName.get("Vermilion")).toBe(FIVE_ELEMENT_COLORS.Fire.hex);
+    expect(byName.get("Loess Yellow")).toBe(FIVE_ELEMENT_COLORS.Earth.hex);
+    expect(byName.get("Ink Black")).toBe(FIVE_ELEMENT_COLORS.Water.hex);
+  });
+});
+
+describe("review dates", () => {
+  it("keeps the site-wide review date in sync with the palette review date", () => {
+    expect(siteConfig.lastReviewed).toBe(REVIEWED_AT);
+    expect(parseIsoDate(siteConfig.lastReviewed).ok).toBe(true);
   });
 });

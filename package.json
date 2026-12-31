@@ -1,8 +1,8 @@
 {
-  "name": "the-lucky-hue",
+  "name": "lucky-colors",
   "version": "0.1.0",
   "private": true,
-  "description": "The Lucky Hue — editorial lucky color guides for 2027 and a transparent, entertainment-only lucky color calculator.",
+  "description": "Lucky Colors — editorial lucky color guides for 2027 and a transparent, entertainment-only lucky color calculator.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

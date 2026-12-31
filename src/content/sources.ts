@@ -6,6 +6,31 @@ import type { SourceRef } from "./types";
  * depends on a calendar calculation we also record the calculation method.
  */
 export const sources = {
+  britannicaChineseNewYear: {
+    label: "Encyclopaedia Britannica — Chinese New Year",
+    url: "https://www.britannica.com/topic/Chinese-New-Year",
+    note: "Used for the January 21 – February 20 window of Lunar New Year and the statement that the zodiac year changes at Chinese New Year.",
+  },
+  britannicaChineseZodiac: {
+    label: "Encyclopaedia Britannica — Chinese zodiac",
+    url: "https://www.britannica.com/topic/Chinese-zodiac",
+    note: "Used for the 12-animal cycle, the 60-year cycle with its elements, and the role of the earthly branches.",
+  },
+  britannicaWuxing: {
+    label: "Encyclopaedia Britannica — Wuxing (five phases)",
+    url: "https://www.britannica.com/topic/wuxing",
+    note: "Used for the five phases (wood, fire, earth, metal, water) and their correlation with directions, seasons and colours.",
+  },
+  hkoSolarTerms: {
+    label: "Hong Kong Observatory — The 24 Solar Terms",
+    url: "https://www.hko.gov.hk/en/gts/time/24solarterms.htm",
+    note: "Used to define Li Chun (spring commences) and its place among the 24 solar terms.",
+  },
+  hkoSolarTermDates: {
+    label: "Hong Kong Observatory — Date and Time of the 24 Solar Terms",
+    url: "https://www.hko.gov.hk/en/gts/astronomy/Solar_Term.htm",
+    note: "Used as the astronomical reference for solar-term dates and times (2026–2028), based on HM Nautical Almanac Office and USNO data.",
+  },
   chineseNewYear: {
     label: "Chinese New Year — date list and zodiac animals (Wikipedia)",
     url: "https://en.wikipedia.org/wiki/Chinese_New_Year",

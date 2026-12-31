@@ -10,8 +10,9 @@ const PATH = "/about";
 export const metadata: Metadata = buildMetadata({
   title: "About",
   description:
-    "Why The Lucky Hue exists: an independent, source-showing guide to 2027 lucky colors, zodiac color traditions and a transparent, entertainment-only color calculator.",
+    "Why Lucky Colors exists: an independent, source-showing guide to 2027 lucky colors, zodiac color traditions and a transparent, entertainment-only color calculator.",
   path: PATH,
+  ogImage: "/og/about.png",
 });
 
 const crumbs: Crumb[] = [
@@ -29,9 +30,9 @@ export default function AboutPage() {
           <span aria-hidden="true" className="h-px w-6 bg-gold-soft" />
           About
         </p>
-        <h1 className="mt-3 font-display text-4xl leading-[1.1] text-ink sm:text-5xl">About The Lucky Hue</h1>
+        <h1 className="mt-3 font-display text-4xl leading-[1.1] text-ink sm:text-5xl">About Lucky Colors</h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-          The Lucky Hue is an independent editorial site about color symbolism, zodiac traditions and the idea of a
+          Lucky Colors is an independent editorial site about color symbolism, zodiac traditions and the idea of a
           “lucky color”. It exists to be useful for a small styling decision, honest about what it cannot tell
           you, and quick to load.
         </p>

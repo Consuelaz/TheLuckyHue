@@ -14,8 +14,9 @@ const PATH = "/editorial-methodology";
 export const metadata: Metadata = buildMetadata({
   title: "Editorial Methodology and Sources",
   description:
-    "How The Lucky Hue selects palettes, labels traditions versus editorial choices, uses calendar tables, handles corrections, and keeps its calculator deterministic.",
+    "How Lucky Colors selects palettes, labels traditions versus editorial choices, uses calendar tables, handles corrections, and keeps its calculator deterministic.",
   path: PATH,
+  ogImage: "/og/editorial-methodology.png",
 });
 
 const crumbs: Crumb[] = [
@@ -123,9 +124,12 @@ export default function MethodologyPage() {
           </p>
           <p>
             <strong>Chinese zodiac.</strong> A zodiac year begins at Lunar New Year, which falls between January
-            21 and February 20. Our Lunar New Year table covers 2020–2035 and is cross-checked against published
-            conversion tables. The stem and branch of each year are derived from the 60-year cycle rather than
-            typed in by hand; 2027 resolves to Ding Wei, a Fire Goat year.
+            21 and February 20. The Lunar New Year table covers 1900–2100: every date from 1901 to 2100 was
+            checked between two independent lunisolar implementations, the 2020–2035 entries also match
+            published conversion tables, and every entry falls inside the January 21 – February 20 window. The
+            stem and branch of each year are derived from the 60-year cycle rather than typed in by hand; 2027
+            resolves to Ding Wei, a Fire Goat year. The calculator can convert birth dates from January 31,
+            1900 to December 31, 2099.
           </p>
           <p>
             <strong>Li Chun.</strong> Some traditions begin the zodiac year at the solar term Li Chun. We state
@@ -134,8 +138,10 @@ export default function MethodologyPage() {
           </p>
           <p>
             <strong>No BaZi, no flying stars.</strong> We do not calculate Four Pillars charts, flying-star
-            charts or anything else we cannot validate. The calculator’s Chinese zodiac option is disabled for
-            that reason: a 2020–2035 year table is not a complete birth-date converter.
+            charts or anything else we cannot validate. The calculator’s Chinese zodiac mode stops at the year
+            pillar: it uses the stem and branch of the zodiac year plus a theme accent, and does not attempt a
+            day pillar, hour pillar or luck cycle. The five-color pairing it applies is a literal reading of the
+            published correspondences, stated on every card.
           </p>
         </div>
       </section>

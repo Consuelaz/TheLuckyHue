@@ -13,7 +13,7 @@ import {
 import type { CalendarDate } from "@/lib/dates";
 import { ShareableResultCard } from "./shareable-result-card";
 
-export type TraditionChoice = "western" | "general";
+export type TraditionChoice = "western" | "chinese" | "general";
 
 /**
  * The site is a static export, so a shared card is rebuilt in the browser from
@@ -38,6 +38,7 @@ export function CalculatorForm() {
     return resolveSharedResult({
       tradition: params.get("tradition"),
       sign: params.get("sign"),
+      pillar: params.get("pillar"),
       theme: params.get("theme"),
     });
   }, [search]);
@@ -75,7 +76,7 @@ export function CalculatorForm() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const outcome = calculateLuckyColors(
-      { tradition, theme, birthDate: tradition === "western" ? birthDate : null },
+      { tradition, theme, birthDate: tradition === "general" ? null : birthDate },
       { today: localToday() },
     );
 
@@ -107,7 +108,7 @@ export function CalculatorForm() {
         <fieldset aria-describedby={errors.tradition ? "tradition-error" : "tradition-hint"}>
           <legend className="field-label text-base">Tradition</legend>
           <p id="tradition-hint" className="field-hint">
-            Where the color logic comes from. Unfinished methods stay disabled instead of being approximated.
+            Where the color logic comes from. Each mode states its method on the result card.
           </p>
           <div className="mt-3 grid gap-2.5">
             {traditionOptions.map((option) => {
@@ -134,7 +135,7 @@ export function CalculatorForm() {
                     checked={checked}
                     disabled={disabled}
                     onChange={() => {
-                      if (option.id === "western" || option.id === "general") {
+                      if (option.id === "western" || option.id === "chinese" || option.id === "general") {
                         setTraditionChoice(option.id);
                         setErrors((prev) => ({ ...prev, tradition: undefined, birthDate: undefined }));
                       }
@@ -212,13 +213,15 @@ export function CalculatorForm() {
         </fieldset>
 
         {/* Birth date */}
-        {tradition === "western" ? (
+        {tradition !== "general" ? (
           <div className="mt-7">
             <label htmlFor="birth-date" className="field-label text-base">
               Date of birth <span className="font-normal text-ink-muted">(optional if you switch to general inspiration)</span>
             </label>
             <p id="birth-date-hint" className="field-hint">
-              Used only in your browser to find your Western zodiac sign.
+              {tradition === "chinese"
+                ? "Used only in your browser to find your Chinese zodiac year at the Lunar New Year boundary."
+                : "Used only in your browser to find your Western zodiac sign."}
             </p>
             <input
               ref={birthDateRef}

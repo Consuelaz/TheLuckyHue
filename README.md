@@ -1,6 +1,6 @@
-# The Lucky Hue
+# Lucky Colors
 
-**theluckyhue.com** — an English-first, SEO-focused editorial site about **2027 lucky colors**, zodiac color palettes, Chinese zodiac traditions, and a lightweight, transparent **lucky color calculator**.
+**theluckyhue.com** — the home of **Lucky Colors**, an English-first, SEO-focused editorial site about **2027 lucky colors**, zodiac color palettes, Chinese zodiac traditions, and a lightweight, transparent **lucky color calculator**.
 
 The product promise: show where each color recommendation comes from, label editorial choices as editorial, never claim a color will change someone's luck, and keep personal data out of the calculator.
 
@@ -18,7 +18,7 @@ The product promise: show where each color recommendation comes from, label edit
 | Lint | ESLint **9** flat config + `eslint-config-next` 16 (core-web-vitals + TypeScript) |
 | Tests | Vitest **5.1.2** (`src/**/*.test.ts`, node environment, `@/` alias via `vitest.config.mts`) |
 | Data | Typed local content files in `src/content/` — no database, no CMS |
-| Brand assets | `src/app/icon.svg` + static `src/app/opengraph-image.png` (1200×630) |
+| Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/*.png` (1200×630), fallback `src/app/opengraph-image.png` |
 | Hosting | Anything that serves static files: CloudStudio sandbox, Vercel, Cloudflare Pages, OSS/CDN |
 
 No runtime dependencies beyond Next.js and React. No analytics script is loaded.
@@ -33,7 +33,7 @@ npm run dev        # http://localhost:3000
 
 npm run lint       # eslint .
 npm run typecheck  # tsc --noEmit
-npm test           # vitest run (96 tests)
+npm test           # vitest run (111 tests)
 npm run build      # next build → static site in out/
 npm run preview    # serve out/ locally at http://localhost:3000
 npm run check      # lint + typecheck + test + build
@@ -62,10 +62,10 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | `/2027-lucky-colors/` | Annual SEO landing page: five-color reading of Ding Wei + editorial "Quiet Ochre" palette, applications, FAQ |
 | `/2027-lucky-colors-by-zodiac/` | Method + limits, 12 editorial Western-zodiac palettes |
 | `/2027-chinese-zodiac/` | Fire Goat year, Lunar New Year vs Li Chun boundary table, stem/branch explainer, nearby years |
-| `/lucky-color-calculator/` | Static shell + client-side calculator; share parameters (`?tradition=western&sign=leo&theme=love`) are read in the browser after hydration |
+| `/lucky-color-calculator/` | Static shell + client-side calculator with three modes (general, Western zodiac, Chinese zodiac); share parameters (`?tradition=western&sign=leo&theme=love` or `?tradition=chinese&pillar=ding-wei&theme=love`) are read in the browser after hydration |
 | `/about/` | Purpose, corrections policy, funding disclosure |
 | `/editorial-methodology/` | Labeling rules, review process, calendar conventions, references, corrections |
-| `/sitemap.xml`, `/robots.txt`, `/opengraph-image.png`, `/icon.svg` | Generated at build |
+| `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png` | Static files served from `public/` or emitted at build |
 | `404.html` | Helpful 404 for static hosts |
 
 ---
@@ -110,6 +110,36 @@ The `/about` and `/editorial-methodology` pages show `hello@theluckyhue.com` as 
 
 ---
 
+## Screenshots
+
+Captured from the production build with Chrome (desktop 1440×900, mobile 390×844):
+
+| File | View |
+| --- | --- |
+| `docs/screenshots/home-desktop.png` | Homepage hero and 2027 palette preview |
+| `docs/screenshots/home-mobile.png` | Homepage on mobile |
+| `docs/screenshots/calculator-result-desktop.png` | Shared Leo · Love card (Western zodiac mode) |
+| `docs/screenshots/calculator-result-chinese-desktop.png` | Shared Metal Horse · Love card (Chinese zodiac mode) |
+| `docs/screenshots/calculator-result-mobile.png` | General Calm palette on mobile |
+| `docs/screenshots/chinese-zodiac-boundary-desktop.png` | 2027 Fire Goat facts and boundary section |
+
+---
+
+## Screenshots
+
+Captured from the production build with Chrome (desktop 1440×900, mobile 390×844):
+
+| File | View |
+| --- | --- |
+| `docs/screenshots/home-desktop.png` | Homepage hero and 2027 palette preview |
+| `docs/screenshots/home-mobile.png` | Homepage on mobile |
+| `docs/screenshots/calculator-result-desktop.png` | Shared Leo · Love card (Western zodiac mode) |
+| `docs/screenshots/calculator-result-chinese-desktop.png` | Shared Metal Horse · Love card (Chinese zodiac mode) |
+| `docs/screenshots/calculator-result-mobile.png` | General Calm palette on mobile |
+| `docs/screenshots/chinese-zodiac-boundary-desktop.png` | 2027 Fire Goat facts and boundary section |
+
+---
+
 ## Project layout
 
 ```
@@ -132,17 +162,20 @@ src/
     recommendations.ts     2027 palettes (five-color + editorial), applications
     zodiac.ts              12 sign palettes, date ranges, elements
     themes.ts              love / career / creativity / calm palettes + accents
+    five-elements.ts       the five-color (wuse) correspondences used by the Chinese zodiac mode
     faqs.ts                FAQ content per page
     content.test.ts        editorial data integrity tests
   lib/
     dates.ts               strict YYYY-MM-DD parsing, leap years, UTC helpers, formatting
     western-zodiac.ts      tropical zodiac boundary table + lookup
-    chinese-zodiac.ts      Lunar New Year table 2020–2035, sexagenary cycle, year lookup
-    calculator.ts          deterministic general / Western-zodiac resolver + share params
+    chinese-new-year-dates.ts  Lunar New Year dates 1900–2100 (cross-validated, see Calendar conventions)
+    chinese-zodiac.ts      sexagenary cycle (60 pillars), year lookup, pillar slugs, date range
+    calculator.ts          deterministic general / Western / Chinese resolver + share params
     seo.ts                 absoluteUrl(), canonicalPath(), buildMetadata()
     jsonld.ts              WebSite, Organization, BreadcrumbList, Article, CollectionPage builders
     color.ts               hex parsing, luminance, contrast ratio
     *.test.ts              unit tests
+public/og/                 per-page Open Graph cards (1200×630 PNG)
 docs/screenshots/          reference screenshots (desktop + mobile)
 ```
 
@@ -167,11 +200,11 @@ Rules the content follows (and tests guard):
 
 ### Calendar conventions
 
-- **Lunar New Year table** covers 2020–2035 (`CHINESE_NEW_YEAR_DATES`), cross-checked against published conversion tables (Hong Kong Observatory / Chinese New Year date lists). 2027 = **Saturday, February 6, 2027**; year ends **January 25, 2028**; 2028 starts January 26.
-- **Stem and branch** are computed from the 60-year cycle anchored at 1984 = Jia-Zi, not hard-coded: `(year − 1984) mod 60`. 2027 → index 43 → 丁未 (Ding Wei) = Yin Fire stem over Earth Goat branch → "Fire Goat".
-- **Li Chun** falls on February 4, 2027, two days before Lunar New Year. The site states both boundaries and uses Lunar New Year as the default, so February 4–5, 2027 reads as Goat under a solar-term system and Horse under the lunar system.
+- **Lunar New Year table** covers **1900–2100** (`src/lib/chinese-new-year-dates.ts`, 201 dates). Validation: every date was generated with `lunar-javascript` and compared against a second independent lunisolar implementation (`solarlunar`) — the two agree on all 200 years from 1901 to 2100; 1900 is covered by `lunar-javascript` alone and matches the published historical date (January 31, 1900); every entry falls inside the published January 21 – February 20 window; and the 2020–2035 entries match the previously hand-checked table and published conversion tables (Hong Kong Observatory / Chinese New Year date lists). Anchor dates: 1984 = Feb 2, 2000 = Feb 5, 2024 = Feb 10, 2027 = **Saturday, February 6, 2027** (year ends January 25, 2028; 2028 starts January 26).
+- **Stem and branch** are computed from the 60-year cycle anchored at 1984 = Jia-Zi, not hard-coded: `(year − 1984) mod 60`. 2027 → index 43 → 丁未 (Ding Wei) = Yin Fire stem over Earth Goat branch → "Fire Goat". The 60 pillars are addressable by slug (`ding-wei`, `geng-wu`), which is what shared Chinese-mode links carry.
+- **Li Chun** falls on February 4, 2027, two days before Lunar New Year. The site states both boundaries and uses Lunar New Year as the default, so February 4–5, 2027 reads as Goat under a solar-term system and Horse under the lunar system. The calculator's Chinese mode always uses the Lunar New Year boundary and says so on every card.
 - **Western zodiac** uses the commonly published tropical date table; boundary days can shift by a year's ephemeris, which every result card states.
-- Dates outside the verified table return `null` rather than a guess.
+- **Date range:** the Chinese converter accepts birth dates from **January 31, 1900 to December 31, 2099** (a zodiac year needs its own and the next year's Lunar New Year date). Dates outside the table return `null` and the UI shows a clear range message rather than guessing.
 
 ---
 
@@ -183,14 +216,14 @@ Rules the content follows (and tests guard):
 | --- | --- | --- |
 | General inspiration | `theme` | The theme's 3-color editorial palette. Birth date, if typed, is ignored. |
 | Western zodiac | `theme` + `birthDate` | Sign from the date table + the sign's 2 editorial colors + the theme accent = 3 colors. |
-| Chinese zodiac | — | Visible but **disabled** until a validated birth-date conversion exists. |
+| Chinese zodiac | `theme` + `birthDate` | Zodiac year resolved at Lunar New Year → stem element color + branch element color (five-color correspondences) + theme accent = 3 colors. |
 
-Validation: strict `YYYY-MM-DD`, real calendar dates (2027-02-29 rejected, 2028-02-29 accepted), years 1900–2099, no future birth dates, theme required, tradition must be `general` or `western`.
+Validation: strict `YYYY-MM-DD`, real calendar dates (2027-02-29 rejected, 2028-02-29 accepted), years 1900–2100, no future birth dates, theme required, tradition must be `general`, `western` or `chinese`. Chinese mode additionally enforces the calendar range **1900-01-31 … 2099-12-31** with a specific error message outside it.
 
 Privacy and sharing:
 
 - The form has no server endpoint and nothing is stored; the date is used only in the browser tab.
-- The share URL contains only `tradition`, `sign`, `theme` — e.g. `/lucky-color-calculator/?tradition=western&sign=leo&theme=love` — never a birth date.
+- The share URL contains only non-personal values: `tradition`, `theme`, and either a Western `sign` (e.g. `/lucky-color-calculator/?tradition=western&sign=leo&theme=love`) or a Chinese `pillar` (e.g. `?tradition=chinese&pillar=ding-wei&theme=love`). A pillar repeats every 60 years, so it does not identify a birth year on its own. A birth date is never placed in the URL.
 - Static export means a shared card is rebuilt in the browser from the query string: the HTML shell renders first (form + placeholder), then `useSyncExternalStore` reads `location.search` after hydration and shows the shared result with its theme preselected. Unknown or incomplete parameters produce the blank form, not a guess.
 - `Copy share link` uses the async Clipboard API with an `execCommand` fallback and announces status via `role="status"`.
 
@@ -198,9 +231,9 @@ Privacy and sharing:
 
 ## SEO
 
-- Unique `<title>` / meta description per page; root template `%s | The Lucky Hue`, home uses an absolute title.
+- Unique `<title>` / meta description per page; root template `%s | Lucky Colors`, home uses an absolute title.
 - Canonical URL on every page in trailing-slash form (`https://theluckyhue.com/about/`); the calculator canonical strips query parameters.
-- Open Graph + Twitter (`summary_large_image`) pointing at `https://theluckyhue.com/opengraph-image.png`, attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep it.
+- Open Graph + Twitter (`summary_large_image`) with a **dedicated 1200×630 card per page** in `public/og/` (`home.png`, `2027-lucky-colors.png`, `2027-lucky-colors-by-zodiac.png`, `2027-chinese-zodiac.png`, `lucky-color-calculator.png`, `about.png`, `editorial-methodology.png`), with `src/app/opengraph-image.png` as the fallback. Cards are attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep them.
 - `sitemap.xml` lists the 7 indexable routes with trailing slashes; `robots.txt` allows all, declares the host and points at the sitemap.
 - JSON-LD: `WebSite` + `Organization` site-wide; `BreadcrumbList` on subpages; `Article` on the 2027 guide and Chinese zodiac guide; `CollectionPage` + `ItemList` on the zodiac guide. No ratings, reviews, or hidden FAQ markup.
 - Semantic HTML: one `<h1>` per page, landmark elements, descriptive internal links, `lang="en"`.
@@ -224,25 +257,25 @@ Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violation
 
 ## Testing
 
-`npm test` runs 96 Vitest specs:
+`npm test` runs 111 Vitest specs:
 
 - `western-zodiac.test.ts` — every sign's first and last day, day before/after, Capricorn across New Year, leap day, full 2027–2028 day-by-day sweep (no skipped signs, all 12 present), content consistency.
-- `chinese-zodiac.test.ts` — table continuity, CNY window Jan 21–Feb 20, 2027 = 丁未 Fire Goat, Feb 5 vs Feb 6 boundary, Jan 2027 still Horse, 2028 switch, known years (2020 Metal Rat, 2024 Wood Dragon…), out-of-range returns `null`.
-- `calculator.test.ts` — general mode, zodiac mode, boundaries, leap-day birthdays, all 12 × 4 combinations, validation errors, future dates, long-range share link round-trips, no birth-date leakage.
+- `chinese-zodiac.test.ts` — the 1900–2100 table (201 consecutive years, Jan 21–Feb 20 window, chronological, anchor dates), 2027 = 丁未 Fire Goat, the 2027, 2000 and 2028 Lunar New Year boundaries, a day-by-day sweep of five years against the documented range, all 60 pillars round-tripping through their slugs, impossible slugs rejected, out-of-range dates returning `null`.
+- `calculator.test.ts` — general, Western and Chinese modes; sign boundaries and leap-day birthdays; all 12 × 4 Western combinations; all 60 Chinese pillars; Lunar New Year boundary cases (2027-02-05 vs 02-06, 2000-02-04 vs 02-05); the 1900-01-31…2099-12-31 range error; validation errors and future dates; share link round-trips for all three modes; no birth-date leakage.
 - `dates.test.ts` — leap years (1900/2000/2024/2027), month lengths, malformed input, comparisons, formatting.
 - `color.test.ts` — contrast tokens vs WCAG AA, hex parsing, luminance.
-- `content.test.ts` — palette integrity, provenance labeling, review dates, source URLs.
+- `content.test.ts` — palette integrity, five-element colors, provenance labeling, review dates, source URLs, review-date sync between the site config and palette data.
 
-Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, skip link focus, and zero horizontal overflow at 320px.
+Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
 
 ---
 
 ## Known limitations / next steps
 
-- **Chinese zodiac calculator mode** is disabled: the 2020–2035 Lunar New Year table is not a complete birth-date converter. Next step: add a documented, validated lunar conversion (or a full authoritative CNY table) plus tests before enabling it.
+- **Chinese mode is year-pillar only.** It resolves the zodiac year at Lunar New Year and applies the five-color correspondences of the year's stem and branch; it does not compute a day pillar, hour pillar or luck cycle, and it does not attempt BaZi. Days between Li Chun and Lunar New Year can be assigned to the previous year by solar-term systems, and every card states this.
 - **Shared links need JavaScript** to render the result card, because the site is a static export. The editorial pages themselves do not.
 - **Mailbox**: `hello@theluckyhue.com` is the configured corrections address; the mailbox itself has to be created with the mail provider.
-- **One site-wide OG image**; per-route images can be added later by placing route-level `opengraph-image.png` files.
-- **Content review cadence**: palettes/copy carry `reviewedAt: 2026-12-31`; re-verify calendar dates and source URLs each year and update `REVIEWED_AT` in `src/content/recommendations.ts` (and `lastReviewed` in `src/content/site.ts`).
-- **References** are general-audience (Wikipedia, Hong Kong Observatory tables, a Guangming report) rather than primary scholarship; strengthen with primary sources if the site grows.
-- **No editorial photography** yet beyond the OG card and swatches.
+- **OG cards are static PNGs** (`public/og/*.png`) rendered with system serif/sans fonts rather than the site's web fonts. Replace any file with a same-size (1200×630) PNG to refresh a card.
+- **Content review cadence**: palettes and pages carry `reviewedAt: 2026-12-31`; re-verify calendar dates and source URLs each year and update `REVIEWED_AT` in `src/content/recommendations.ts` and `lastReviewed` in `src/content/site.ts` (a test keeps the two in sync).
+- **References** now mix encyclopedic and official sources (Encyclopaedia Britannica, Hong Kong Observatory conversion and solar-term tables, a Guangming report, Wikipedia). They are still general-audience references rather than primary scholarship; add academic or institutional sources if the site grows.
+- **No editorial photography** yet beyond the OG cards and swatches.

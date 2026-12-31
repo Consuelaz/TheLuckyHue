@@ -19,7 +19,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const defaultTitle = "The Lucky Hue — 2027 Lucky Color Guides & Calculator";
+const defaultTitle = "Lucky Colors — 2027 Lucky Color Guides & Calculator";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

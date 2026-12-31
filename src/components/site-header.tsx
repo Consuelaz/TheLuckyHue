@@ -10,7 +10,7 @@ export function SiteHeader() {
         <Link
           href="/"
           className="inline-flex items-center gap-2.5 self-start rounded-md font-display text-xl font-semibold tracking-tight text-ink"
-          aria-label="The Lucky Hue — home"
+          aria-label="Lucky Colors — home"
         >
           <span className="flex items-center gap-1" aria-hidden="true">
             {MARK_COLORS.map((hex) => (
@@ -21,7 +21,7 @@ export function SiteHeader() {
               />
             ))}
           </span>
-          <span>The Lucky Hue</span>
+          <span>Lucky Colors</span>
         </Link>
 
         <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-0.5 gap-y-1 text-sm sm:justify-end">
