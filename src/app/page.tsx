@@ -33,6 +33,16 @@ const guideCards = [
     label: "2027 Chinese Zodiac",
     description: "The Fire Goat, Lunar New Year dates, and why January birthdays can get the wrong animal.",
   },
+  {
+    href: "/lucky-color-themes",
+    label: "Lucky Color Themes",
+    description: "Love, career, creativity and calm — four editorial palettes and how they pair with each sign.",
+  },
+  {
+    href: "/lucky-colors-by-birth-year",
+    label: "Colors by Birth Year",
+    description: "Look up any birth year from 1930 to 2035 for its animal, stem–branch pillar and element colors.",
+  },
 ];
 
 const pillars = [
@@ -205,11 +215,11 @@ export default function HomePage() {
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl leading-tight text-ink sm:text-4xl">Start with a guide</h2>
             <p className="mt-3 text-base leading-relaxed text-ink-soft">
-              Three guides cover the year, the signs and the calendar. The calculator turns any of them into a
-              card you can share.
+              Five guides cover the year, the signs, the calendar, the color themes and birth-year readings. The
+              calculator turns any of them into a card you can share.
             </p>
           </div>
-          <ul className="mt-7 grid list-none gap-4 p-0 md:grid-cols-3">
+          <ul className="mt-7 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {guideCards.map((card) => (
               <li key={card.href} className="h-full">
                 <Link

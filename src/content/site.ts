@@ -62,6 +62,16 @@ export const primaryNav: NavItem[] = [
 export const footerNav: NavItem[] = [
   ...primaryNav,
   {
+    href: "/lucky-color-themes",
+    label: "Color Themes",
+    description: "Four editorial palettes for love, career, creativity and calm.",
+  },
+  {
+    href: "/lucky-colors-by-birth-year",
+    label: "By Birth Year",
+    description: "The five-element colors for every birth year from 1930 to 2035.",
+  },
+  {
     href: "/editorial-methodology",
     label: "Editorial Methodology",
     description: "Sources, labeling rules, and how palettes are reviewed.",

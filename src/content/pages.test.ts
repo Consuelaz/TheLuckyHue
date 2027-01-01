@@ -2,6 +2,9 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { pillarPagePath } from "./birth-year-pages";
+import { themePath } from "./theme-pages";
+import { themes } from "./themes";
 import {
   chineseAnimalOgImage,
   chineseAnimalPages,
@@ -10,7 +13,12 @@ import {
 } from "./animal-pages";
 import { signPageCopy, signPageCopies, zodiacSignOgImage, zodiacSignPath } from "./sign-pages";
 import { zodiacGuides } from "./zodiac";
-import { EARTHLY_BRANCHES, listChineseZodiacYearsForAnimal, zodiacYear2027 } from "@/lib/chinese-zodiac";
+import {
+  EARTHLY_BRANCHES,
+  listChineseZodiacYearsForAnimal,
+  SEXAGENARY_PILLARS,
+  zodiacYear2027,
+} from "@/lib/chinese-zodiac";
 
 /** Reads width and height from a PNG's IHDR chunk (bytes 16-23). */
 function pngSize(buffer: Buffer): { width: number; height: number } {
@@ -149,7 +157,7 @@ describe("sitemap", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
     expect(new Set(urls).size, "duplicate sitemap URLs").toBe(urls.length);
-    expect(urls).toHaveLength(8 + 12 + 12);
+    expect(urls).toHaveLength(8 + 2 + 4 + 12 + 12 + 60);
 
     for (const guide of zodiacGuides) {
       const url = `https://theluckyhue.com${zodiacSignPath(guide.slug)}/`;
@@ -157,6 +165,14 @@ describe("sitemap", () => {
     }
     for (const page of chineseAnimalPages) {
       const url = `https://theluckyhue.com${chineseAnimalPath(page.slug)}/`;
+      expect(urls, `sitemap missing ${url}`).toContain(url);
+    }
+    for (const theme of themes) {
+      const url = `https://theluckyhue.com${themePath(theme.id)}/`;
+      expect(urls, `sitemap missing ${url}`).toContain(url);
+    }
+    for (const pillar of SEXAGENARY_PILLARS) {
+      const url = `https://theluckyhue.com${pillarPagePath(pillar.slug)}/`;
       expect(urls, `sitemap missing ${url}`).toContain(url);
     }
     // Every URL is absolute, on the production domain and ends with a slash.

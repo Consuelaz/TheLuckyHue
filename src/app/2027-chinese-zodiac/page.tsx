@@ -278,7 +278,11 @@ export default function ChineseZodiacPage() {
           <p className="mt-3 text-base leading-relaxed text-ink-soft">
             Each animal has its own guide: its fixed branch color in the five-color system, its place in 2027 and
             the stem–branch colors of every recent and upcoming year it governs. The badge shows each animal&rsquo;s
-            position in the cycle.
+            position in the cycle. Looking for a specific year of birth? The{" "}
+            <Link href="/lucky-colors-by-birth-year" className="link-inline">
+              birth-year lookup
+            </Link>{" "}
+            lists every year from 1930 to 2035 with its pillar and colors.
           </p>
         </div>
         <ul className="mt-6 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

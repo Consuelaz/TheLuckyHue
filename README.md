@@ -33,7 +33,7 @@ npm run dev        # http://localhost:3000
 
 npm run lint       # eslint .
 npm run typecheck  # tsc --noEmit
-npm test           # vitest run (130 tests)
+npm test           # vitest run (141 tests)
 npm run build      # next build → static site in out/
 npm run preview    # serve out/ locally at http://localhost:3000
 npm run check      # lint + typecheck + test + build
@@ -69,6 +69,10 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | `/about/` | Purpose, corrections policy, funding disclosure |
 | `/editorial-methodology/` | Labeling rules, review process, calendar conventions, references, corrections |
 | `/privacy/` | What is stored (almost nothing), calculator inputs, cookies and Google AdSense advertising |
+| `/lucky-color-themes/` | Four editorial theme palettes (love, career, creativity, calm) with method, limits and links |
+| `/lucky-color-themes/<theme>/` | **4 theme guides**: three-color palette with reasoning, accent explanation, 12 zodiac pairings with calculator deep links, FAQs |
+| `/lucky-colors-by-birth-year/` | Birth-year lookup 1930–2035: 106 years in one table with animal, pillar, elements and colors; links to all 60 pillar guides |
+| `/lucky-colors-by-birth-year/<pillar>/` | **60 sexagenary pillar guides** (`jia-zi` … `gui-hai`): element colors, birth-year spans (Lunar New Year dates), same-animal pillars, calculator preset, FAQs |
 | `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png`, `/ads.txt` | Static files served from `public/` or emitted at build |
 | `404.html` | Helpful 404 for static hosts |
 
@@ -130,6 +134,13 @@ Captured from the production build with Chrome (desktop 1440×900, mobile 390×8
 | `docs/screenshots/sign-leo-mobile.png` | Leo sign guide on mobile |
 | `docs/screenshots/animal-goat-desktop.png` | Goat animal guide: five-color palette section |
 | `docs/screenshots/animal-goat-years-desktop.png` | Goat years 1930–2049 with stem–branch color pairs |
+| `docs/screenshots/themes-hub-desktop.png` | Theme hub: method, limits and four palettes |
+| `docs/screenshots/theme-love-desktop.png` | Love theme guide: header, short answer and palette cards |
+| `docs/screenshots/theme-love-signs-desktop.png` | Love theme paired with all 12 zodiac signs |
+| `docs/screenshots/birth-year-hub-desktop.png` | Birth-year lookup: method, five colors and table intro |
+| `docs/screenshots/birth-year-table-desktop.png` | Birth-year lookup table (decade groups) |
+| `docs/screenshots/pillar-geng-wu-desktop.png` | Metal Horse pillar guide (1990 / 1930) |
+| `docs/screenshots/pillar-geng-wu-mobile.png` | Metal Horse pillar guide on mobile |
 
 ---
 
@@ -158,10 +169,13 @@ src/
     sign-pages.ts          unique title/description/copy for the 12 sign guide pages + path helpers
     animal-pages.ts        unique title/description/copy for the 12 animal guide pages + path helpers
     themes.ts              love / career / creativity / calm palettes + accents
+    theme-pages.ts         unique copy, meta, path and OG helpers for the 4 theme guides
+    birth-year-pages.ts    pillar year lookup, base colors, pillar meta/title helpers, paths and OG
     five-elements.ts       the five-color (wuse) correspondences used by the Chinese zodiac mode
     faqs.ts                FAQ content per page
     content.test.ts        editorial data integrity tests
     pages.test.ts          detail-page copy, meta length/uniqueness, OG card files, sitemap coverage
+    expansion.test.ts      theme + birth-year copy, 60-pillar coverage, meta limits, 66 OG cards
   lib/
     dates.ts               strict YYYY-MM-DD parsing, leap years, UTC helpers, formatting
     western-zodiac.ts      tropical zodiac boundary table + lookup
@@ -172,7 +186,7 @@ src/
     jsonld.ts              WebSite, Organization, BreadcrumbList, Article, CollectionPage builders
     color.ts               hex parsing, luminance, contrast ratio
     *.test.ts              unit tests
-public/og/                 per-page Open Graph cards (1200×630 PNG): base pages + zodiac/ (12) + chinese-zodiac/ (12)
+public/og/                 per-page Open Graph cards (1200×630 PNG): 7 base + 2 hub cards + themes/ (4) + zodiac/ (12) + chinese-zodiac/ (12) + birth-year/ (60)
 docs/screenshots/          reference screenshots (desktop + mobile)
 ```
 
@@ -230,9 +244,9 @@ Privacy and sharing:
 
 - Unique `<title>` / meta description per page; root template `%s | Lucky Colors`, home uses an absolute title.
 - Canonical URL on every page in trailing-slash form (`https://theluckyhue.com/about/`); the calculator canonical strips query parameters.
-- Open Graph + Twitter (`summary_large_image`) with a **dedicated 1200×630 card per page** in `public/og/`: 7 base cards (`home.png`, `2027-lucky-colors.png`, `2027-lucky-colors-by-zodiac.png`, `2027-chinese-zodiac.png`, `lucky-color-calculator.png`, `about.png`, `editorial-methodology.png`), 12 sign cards in `public/og/zodiac/<slug>.png` and 12 animal cards in `public/og/chinese-zodiac/<slug>.png`, with `src/app/opengraph-image.png` as the fallback. Cards are attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep them.
-- `sitemap.xml` lists all **32** indexable routes with trailing slashes (8 base pages + 12 sign guides + 12 animal guides); `robots.txt` allows all, declares the host and points at the sitemap.
-- JSON-LD: `WebSite` + `Organization` site-wide; `BreadcrumbList` on subpages (three levels on detail pages); `Article` on the 2027 guide, Chinese zodiac guide and all 24 detail pages; `CollectionPage` + `ItemList` on the zodiac hub, pointing at the 12 sign guide URLs. No ratings, reviews, or hidden FAQ markup.
+- Open Graph + Twitter (`summary_large_image`) with a **dedicated 1200×630 card per page** in `public/og/`: 7 base cards (`home.png`, `2027-lucky-colors.png`, `2027-lucky-colors-by-zodiac.png`, `2027-chinese-zodiac.png`, `lucky-color-calculator.png`, `about.png`, `editorial-methodology.png`), hub cards (`lucky-color-themes.png`, `lucky-colors-by-birth-year.png`), 4 cards in `public/og/themes/`, 12 sign cards in `public/og/zodiac/`, 12 animal cards in `public/og/chinese-zodiac/` and 60 pillar cards in `public/og/birth-year/`, with `src/app/opengraph-image.png` as the fallback. Cards are attached explicitly in `buildMetadata()` so page-level `openGraph` objects keep them.
+- `sitemap.xml` lists all **98** indexable routes with trailing slashes (8 base pages + 2 new hubs + 4 theme guides + 12 sign guides + 12 animal guides + 60 pillar guides); `robots.txt` allows all, declares the host and points at the sitemap.
+- JSON-LD: `WebSite` + `Organization` site-wide; `BreadcrumbList` on subpages (three levels on detail pages); `Article` on the 2027 guide, Chinese zodiac guide, 24 sign/animal guides, 4 theme guides and 60 pillar guides; `CollectionPage` + `ItemList` on the zodiac hub (12 sign URLs), the theme hub (4 theme URLs) and the birth-year hub (60 pillar URLs). No ratings, reviews, or hidden FAQ markup.
 - Semantic HTML: one `<h1>` per page, landmark elements, descriptive internal links, `lang="en"`.
 - All editorial content is server-rendered at build time; only the calculator's interactive result needs JavaScript.
 
@@ -248,13 +262,13 @@ Privacy and sharing:
 - `prefers-reduced-motion` disables smooth scrolling/transitions.
 - Results move focus to the card and announce via `role="status"`; field errors use `role="alert"` and `aria-describedby`.
 
-Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violations** across the base pages at 1440×900, 390×844 and 320×640, and across both hubs plus all 24 detail pages at 1440×900 (with Leo and Goat re-checked at 390 and 320); zero horizontal overflow on every checked page.
+Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violations** across the base pages at 1440×900, 390×844 and 320×640; across both zodiac/animal hubs plus all 24 sign/animal pages at 1440×900; and across the 2 new hubs, 4 theme pages and 60 pillar pages at 1440×900. Zero horizontal overflow on every checked page at 1440, 390 and 320.
 
 ---
 
 ## Testing
 
-`npm test` runs 130 Vitest specs:
+`npm test` runs 141 Vitest specs:
 
 - `western-zodiac.test.ts` — every sign's first and last day, day before/after, Capricorn across New Year, leap day, full 2027–2028 day-by-day sweep (no skipped signs, all 12 present), content consistency.
 - `chinese-zodiac.test.ts` — the 1900–2100 table (201 consecutive years, Jan 21–Feb 20 window, chronological, anchor dates), 2027 = 丁未 Fire Goat, the 2027, 2000 and 2028 Lunar New Year boundaries, a day-by-day sweep of five years against the documented range, all 60 pillars round-tripping through their slugs, impossible slugs rejected, out-of-range dates returning `null`.
@@ -262,9 +276,10 @@ Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violation
 - `dates.test.ts` — leap years (1900/2000/2024/2027), month lengths, malformed input, comparisons, formatting.
 - `color.test.ts` — contrast tokens vs WCAG AA, hex parsing, luminance.
 - `content.test.ts` — palette integrity, five-element colors, provenance labeling, review dates, source URLs, review-date sync between the site config and palette data.
-- `pages.test.ts` — every sign and animal has unique page copy, titles ≤ 52 characters and descriptions ≤ 158 characters; each animal's order matches its earthly branch; animal-year lists include 2027 only for Goat (丁未 Fire Goat); all 24 OG PNGs exist at 1200×630; the sitemap has 32 unique, absolute, trailing-slash URLs covering every detail page.
+- `expansion.test.ts` — theme copy coverage, uniqueness and length limits; accent-in-palette check; all 60 pillar pages cover 1930–2035 exactly once; 12 single-color pillars; unique pillar titles/descriptions; 66 OG cards for themes, hubs and pillars.
+- `pages.test.ts` — every sign and animal has unique page copy, titles ≤ 52 characters and descriptions ≤ 158 characters; each animal's order matches its earthly branch; animal-year lists include 2027 only for Goat (丁未 Fire Goat); all 24 OG PNGs exist at 1200×630; the sitemap has 98 unique, absolute, trailing-slash URLs covering every page.
 
-Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: hub → sign guide → calculator deep link (`Leo · Love` preselected), Chinese hub → animal guide,  empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
+Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: hub → sign guide → calculator deep link (`Leo · Love` preselected), Chinese hub → animal guide, home → theme hub → Love guide → `Leo · Love` card, home → birth-year hub → 1990 row → Metal Horse guide → `Metal Horse · Calm` preset, same-animal pillar links,  empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
 
 ---
 
@@ -273,6 +288,7 @@ Browser verification (Playwright + axe-core, Chrome) covers all routes at three 
 - **Chinese mode is year-pillar only.** It resolves the zodiac year at Lunar New Year and applies the five-color correspondences of the year's stem and branch; it does not compute a day pillar, hour pillar or luck cycle, and it does not attempt BaZi. Days between Li Chun and Lunar New Year can be assigned to the previous year by solar-term systems, and every card states this.
 - **Shared links need JavaScript** to render the result card, because the site is a static export. The editorial pages themselves do not.
 - **Mailbox**: `hello@theluckyhue.com` is the configured corrections address; the mailbox itself has to be created with the mail provider.
+- **Birth-year scope:** the lookup table and pillar pages cover 1930–2035 (106 zodiac years across all 60 pillars). Each pillar page notes the adjacent occurrences outside that window; extend `BIRTH_YEAR_RANGE` in `src/content/birth-year-pages.ts` and regenerate cards to widen it. 12 of the 60 pillars have stem and branch sharing one phase, so their five-color reading is a single color (the calculator still lists stem and branch separately plus the theme accent).
 - **OG cards are static PNGs** (`public/og/**/*.png`) rendered with system serif/sans fonts rather than the site's web fonts. Replace any file with a same-size (1200×630) PNG to refresh a card; `pages.test.ts` checks dimensions and existence.
 - **Content review cadence**: palettes and pages carry `reviewedAt: 2026-12-31`; re-verify calendar dates and source URLs each year and update `REVIEWED_AT` in `src/content/recommendations.ts` and `lastReviewed` in `src/content/site.ts` (a test keeps the two in sync).
 - **References** now mix encyclopedic and official sources (Encyclopaedia Britannica, Hong Kong Observatory conversion and solar-term tables, a Guangming report, Wikipedia). They are still general-audience references rather than primary scholarship; add academic or institutional sources if the site grows.

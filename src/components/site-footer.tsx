@@ -7,6 +7,8 @@ const exploreHrefs = [
   "/2027-lucky-colors-by-zodiac",
   "/2027-chinese-zodiac",
   "/lucky-color-calculator",
+  "/lucky-color-themes",
+  "/lucky-colors-by-birth-year",
 ];
 
 export function SiteFooter() {
