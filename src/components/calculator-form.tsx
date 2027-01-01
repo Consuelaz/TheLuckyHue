@@ -11,6 +11,8 @@ import {
   type CalculatorResult,
 } from "@/lib/calculator";
 import type { CalendarDate } from "@/lib/dates";
+import { trackEvent } from "@/lib/events";
+import { shareEventParams } from "@/lib/share-card";
 import { ShareableResultCard } from "./shareable-result-card";
 
 export type TraditionChoice = "western" | "chinese" | "general";
@@ -60,6 +62,18 @@ export function CalculatorForm() {
   const birthDateRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const shouldFocusResult = useRef(false);
+  const startedRef = useRef(false);
+
+  /** Fires calculator_start once per form interaction, with non-personal state only. */
+  function markStarted() {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackEvent("calculator_start", {
+      mode: tradition,
+      ...(theme ? { theme } : {}),
+      year: new Date().getFullYear(),
+    });
+  }
 
   // Future dates are rejected by calculateLuckyColors with a clear message, so
   // the input does not need a client-computed `max` that could disagree with
@@ -75,6 +89,7 @@ export function CalculatorForm() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    markStarted();
     const outcome = calculateLuckyColors(
       { tradition, theme, birthDate: tradition === "general" ? null : birthDate },
       { today: localToday() },
@@ -96,6 +111,7 @@ export function CalculatorForm() {
 
     setErrors({});
     setSubmittedResult(outcome.result);
+    trackEvent("calculator_result", shareEventParams(outcome.result));
     shouldFocusResult.current = true;
     const nextUrl = `${window.location.pathname}?${outcome.result.shareQuery}`;
     window.history.replaceState(null, "", nextUrl);
@@ -136,6 +152,7 @@ export function CalculatorForm() {
                     disabled={disabled}
                     onChange={() => {
                       if (option.id === "western" || option.id === "chinese" || option.id === "general") {
+                        markStarted();
                         setTraditionChoice(option.id);
                         setErrors((prev) => ({ ...prev, tradition: undefined, birthDate: undefined }));
                       }
@@ -190,6 +207,7 @@ export function CalculatorForm() {
                     value={t.id}
                     checked={checked}
                     onChange={() => {
+                      markStarted();
                       setThemeChoice(t.id);
                       setErrors((prev) => ({ ...prev, theme: undefined }));
                     }}
@@ -231,6 +249,7 @@ export function CalculatorForm() {
               min="1900-01-01"
               value={birthDate}
               onChange={(event) => {
+                markStarted();
                 setBirthDate(event.target.value);
                 setErrors((prev) => ({ ...prev, birthDate: undefined }));
               }}
