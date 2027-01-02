@@ -20,7 +20,7 @@ function slugify(value: string): string {
 }
 
 export type ShareCardStyleId = "celestial" | "ivory" | "pastel" | "obsidian";
-export type ShareCardFormatId = "4x5" | "9x16" | "1x1" | "wide";
+export type ShareCardFormatId = "4x5" | "9x16" | "1x1" | "wide" | "wallpaper";
 
 export type ShareCardStyle = {
   id: ShareCardStyleId;
@@ -72,15 +72,18 @@ export const SHARE_CARD_STYLES: readonly ShareCardStyle[] = [
 export type ShareCardFormat = {
   id: ShareCardFormatId;
   label: string;
+  /** Short second line shown on the format picker, e.g. "1080 × 1350" or "9:16 Lock". */
+  note: string;
   width: number;
   height: number;
 };
 
 export const SHARE_CARD_FORMATS: readonly ShareCardFormat[] = [
-  { id: "4x5", label: "4:5 Social", width: 1080, height: 1350 },
-  { id: "9x16", label: "9:16 Story", width: 1080, height: 1920 },
-  { id: "1x1", label: "1:1 Square", width: 1080, height: 1080 },
-  { id: "wide", label: "1.91:1 Link", width: 1200, height: 630 },
+  { id: "4x5", label: "4:5 Social", note: "1080 × 1350", width: 1080, height: 1350 },
+  { id: "9x16", label: "9:16 Story", note: "1080 × 1920", width: 1080, height: 1920 },
+  { id: "1x1", label: "1:1 Square", note: "1080 × 1080", width: 1080, height: 1080 },
+  { id: "wide", label: "1.91:1 OG", note: "1200 × 630", width: 1200, height: 630 },
+  { id: "wallpaper", label: "Wallpaper", note: "9:16 Lock", width: 1080, height: 1920 },
 ] as const;
 
 export const DEFAULT_SHARE_CARD_STYLE: ShareCardStyleId = "celestial";

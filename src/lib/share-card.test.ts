@@ -91,7 +91,11 @@ describe("share card styles, formats and artwork", () => {
       ["9x16", 1080, 1920],
       ["1x1", 1080, 1080],
       ["wide", 1200, 630],
+      ["wallpaper", 1080, 1920],
     ]);
+    const wallpaper = getShareCardFormat("wallpaper");
+    expect(wallpaper.label).toBe("Wallpaper");
+    expect(wallpaper.note).toBe("9:16 Lock");
     expect(getShareCardStyle("nope").id).toBe("celestial");
     expect(getShareCardFormat("nope").id).toBe("4x5");
   });

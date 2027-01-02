@@ -847,6 +847,73 @@ function layoutWide(c: DrawCtx): void {
   ctx.restore();
 }
 
+function layoutWallpaper(c: DrawCtx): void {
+  const { ctx, W, H, theme, result, display, sans } = c;
+  const cx = W / 2;
+
+  // Keep the top 400px clear for the phone's lock-screen clock; the art sits in the middle band.
+  const heroSize = 980;
+  const heroTop = 400;
+  drawHero(c, (W - heroSize) / 2, heroTop, heroSize);
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+
+  const eyebrowBase = heroTop + heroSize + 88;
+  ctx.fillStyle = theme.accent;
+  ctx.font = `600 24px ${sans}`;
+  drawSpaced(ctx, shareCardModeLabel(result).toUpperCase(), cx, eyebrowBase, 2.6, "center");
+
+  const headingSize = fitFontSize(ctx, result.heading, W - 160, 86, display, 500);
+  ctx.fillStyle = theme.ink;
+  ctx.font = `500 ${headingSize}px ${display}`;
+  const headingBase = eyebrowBase + 78;
+  ctx.fillText(truncateToWidth(ctx, result.heading, W - 160), cx, headingBase);
+
+  // Three palette dots
+  const dotsY = headingBase + 82;
+  const gap = 128;
+  result.colors.slice(0, 3).forEach((color, i) => {
+    const dx = cx + (i - 1) * gap;
+    ctx.beginPath();
+    ctx.arc(dx, dotsY, 34, 0, Math.PI * 2);
+    ctx.fillStyle = color.hex;
+    ctx.fill();
+    ctx.strokeStyle = theme.swatchBorder;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // Brand row near the bottom (above the home indicator area)
+  const brandY = H - 150;
+  const brandText = "THE LUCKY HUE";
+  const spacing = 3;
+  ctx.font = `600 24px ${sans}`;
+  const chars = Array.from(brandText);
+  const textW =
+    chars.reduce((sum, ch) => sum + ctx.measureText(ch).width, 0) + spacing * (chars.length - 1);
+  const totalW = 24 + 14 + textW;
+  const startX = cx - totalW / 2;
+  ctx.fillStyle = theme.accent;
+  ctx.beginPath();
+  ctx.arc(startX + 12, brandY, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = theme.qrPlate;
+  ctx.beginPath();
+  ctx.arc(startX + 12, brandY, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = theme.ink;
+  ctx.textBaseline = "middle";
+  drawSpaced(ctx, brandText, startX + 38, brandY, spacing, "left");
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme.inkMuted;
+  ctx.font = `400 22px ${sans}`;
+  ctx.fillText("theluckyhue.com", cx, brandY + 46);
+  ctx.restore();
+}
+
 export type RenderShareCardOptions = {
   style?: ShareCardStyleId;
   format?: ShareCardFormatId;
@@ -889,7 +956,8 @@ export function renderShareCardCanvas(
   paintBackground(c);
   drawFrame(c);
 
-  if (format.id === "wide") layoutWide(c);
+  if (format.id === "wallpaper") layoutWallpaper(c);
+  else if (format.id === "wide") layoutWide(c);
   else if (format.id === "1x1") layoutSquare(c);
   else layoutPortrait(c, format.id === "9x16");
 

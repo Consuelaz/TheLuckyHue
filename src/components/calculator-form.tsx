@@ -13,6 +13,7 @@ import {
 import type { CalendarDate } from "@/lib/dates";
 import { trackEvent } from "@/lib/events";
 import { shareEventParams } from "@/lib/share-card";
+import { ShareCardStudio } from "./share-card-studio";
 import { ShareableResultCard } from "./shareable-result-card";
 
 export type TraditionChoice = "western" | "chinese" | "general";
@@ -109,7 +110,8 @@ export function CalculatorForm() {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
+    <div>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
       <form noValidate onSubmit={handleSubmit} aria-describedby="calculator-privacy" className="card-surface p-5 sm:p-7">
         {/* Tradition */}
         <fieldset aria-describedby={errors.tradition ? "tradition-error" : "tradition-hint"}>
@@ -292,6 +294,9 @@ export function CalculatorForm() {
           )}
         </div>
       </div>
+      </div>
+
+      {result ? <ShareCardStudio key={result.shareQuery} result={result} /> : null}
     </div>
   );
 }
