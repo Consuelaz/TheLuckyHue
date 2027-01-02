@@ -10,7 +10,8 @@ export type AnalyticsEventName =
   | "calculator_start"
   | "calculator_result"
   | "share_link_copy"
-  | "share_card_download";
+  | "share_card_download"
+  | "share_social_click";
 
 export type AnalyticsEventParams = Record<string, string | number>;
 

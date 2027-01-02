@@ -18,10 +18,10 @@ The product promise: show where each color recommendation comes from, label edit
 | Lint | ESLint **9** flat config + `eslint-config-next` 16 (core-web-vitals + TypeScript) |
 | Tests | Vitest **5.1.2** (`src/**/*.test.ts`, node environment, `@/` alias via `vitest.config.mts`) |
 | Data | Typed local content files in `src/content/` — no database, no CMS |
-| Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/` (1200×630: 7 base pages, 12 sign guides in `public/og/zodiac/`, 12 animal guides in `public/og/chinese-zodiac/`), fallback `src/app/opengraph-image.png` |
+| Brand assets | `src/app/icon.svg`, per-page OG cards in `public/og/` (1200×630: 7 base pages, 12 sign guides in `public/og/zodiac/`, 12 animal guides in `public/og/chinese-zodiac/`), 12 zodiac illustrations in `public/illustrations/zodiac/` (WebP, 1024×1024: `aries.webp` … `pisces.webp`), fallback `src/app/opengraph-image.png` |
 | Hosting | Anything that serves static files: CloudStudio sandbox, Vercel, Cloudflare Pages, OSS/CDN |
 
-No runtime dependencies beyond Next.js and React. Third-party scripts: the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`; and, when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set at build time, the Google Analytics 4 loader plus its config snippet. Without that variable no analytics script is shipped. On Vercel, set it under Settings → Environment Variables and redeploy (it is inlined at build time).
+Runtime dependencies: Next.js, React and `qrcode-generator` (MIT, ~10KB gzip, client-side only — it draws the share-card QR locally so no share link is ever sent to a QR image service). Third-party scripts: the Google AdSense loader (publisher id `ca-pub-8403146902177842`, configured in `src/content/site.ts`), which ships in `<head>` of every page together with the `google-adsense-account` verification meta tag and `public/ads.txt`; and, when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set at build time, the Google Analytics 4 loader plus its config snippet. Without that variable no analytics script is shipped. On Vercel, set it under Settings → Environment Variables and redeploy (it is inlined at build time).
 
 ---
 
@@ -33,7 +33,7 @@ npm run dev        # http://localhost:3000
 
 npm run lint       # eslint .
 npm run typecheck  # tsc --noEmit
-npm test           # vitest run (149 tests)
+npm test           # vitest run (165 tests)
 npm run build      # next build → static site in out/
 npm run preview    # serve out/ locally at http://localhost:3000
 npm run check      # lint + typecheck + test + build
@@ -65,7 +65,7 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | `/2027-lucky-colors-by-zodiac/<sign>/` | **12 sign guides** (`aries` … `pisces`): palette with reasoning, method note, four theme pairings with calculator deep links, sign copy, FAQs, links to the other 11 signs |
 | `/2027-chinese-zodiac/` | Fire Goat year, Lunar New Year vs Li Chun boundary table, stem/branch explainer, the 12-animal grid, nearby years |
 | `/2027-chinese-zodiac/<animal>/` | **12 animal guides** (`rat` … `pig`): branch color, 2027 year colors, 1930–2049 year table with stem–branch color pairs, cultural context, FAQs, links to all 12 animals |
-| `/lucky-color-calculator/` | Static shell + client-side calculator with three modes (general, Western zodiac, Chinese zodiac); share parameters (`?tradition=western&sign=leo&theme=love` or `?tradition=chinese&pillar=ding-wei&theme=love`) are read in the browser after hydration |
+| `/lucky-color-calculator/` | Static shell + client-side calculator with three modes (general, Western zodiac, Chinese zodiac) and a share-card studio (4 styles × 4 sizes, PNG download/copy, QR + short link, social share intents); short share parameters (`?t=w&s=leo&th=love`, `?t=c&p=ding-wei&th=love`, `?t=g&th=love`) are read after hydration and legacy `tradition/sign/pillar/theme` links stay supported |
 | `/about/` | Purpose, corrections policy, funding disclosure |
 | `/editorial-methodology/` | Labeling rules, review process, calendar conventions, references, corrections |
 | `/privacy/` | What is stored (almost nothing), calculator inputs, cookies and Google AdSense advertising |
@@ -73,7 +73,7 @@ All routes are prerendered to static HTML. URLs use a trailing slash (`/about/`)
 | `/lucky-color-themes/<theme>/` | **4 theme guides**: three-color palette with reasoning, accent explanation, 12 zodiac pairings with calculator deep links, FAQs |
 | `/lucky-colors-by-birth-year/` | Birth-year lookup 1930–2035: 106 years in one table with animal, pillar, elements and colors; links to all 60 pillar guides |
 | `/lucky-colors-by-birth-year/<pillar>/` | **60 sexagenary pillar guides** (`jia-zi` … `gui-hai`): element colors, birth-year spans (Lunar New Year dates), same-animal pillars, calculator preset, FAQs |
-| `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png`, `/ads.txt` | Static files served from `public/` or emitted at build |
+| `/sitemap.xml`, `/robots.txt`, `/icon.svg`, `/og/*.png`, `/illustrations/zodiac/*.webp`, `/ads.txt` | Static files served from `public/` or emitted at build |
 | `404.html` | Helpful 404 for static hosts |
 
 ---
@@ -129,9 +129,17 @@ Captured from the production build with Chrome (desktop 1440×900, mobile 390×8
 | `docs/screenshots/calculator-result-desktop.png` | Shared Leo · Love card (Western zodiac mode) |
 | `docs/screenshots/calculator-result-chinese-desktop.png` | Shared Metal Horse · Love card (Chinese zodiac mode) |
 | `docs/screenshots/calculator-result-mobile.png` | General Calm palette on mobile |
-| `docs/screenshots/share-card-export-desktop.png` | Downloaded 1080×1350 PNG share card (Leo · Love) |
-| `docs/screenshots/share-card-export-chinese.png` | Downloaded PNG share card (Metal Horse · Calm, five-color correspondence) |
-| `docs/screenshots/share-card-mobile.png` | Result card with PNG download / share / copy controls on mobile |
+| `docs/screenshots/share-card-export-desktop.png` | Share card — Festive · Celestial Gold, 4:5 (Leo · Love) |
+| `docs/screenshots/share-card-export-chinese.png` | Share card — Chinese mode (Metal Horse · Calm) with 干支 seal |
+| `docs/screenshots/share-card-general-celestial.png` | Share card — General inspiration (Love palette) with three-dot mark |
+| `docs/screenshots/share-card-style-ivory.png` | Share card style — Minimal · Gallery Ivory |
+| `docs/screenshots/share-card-style-pastel.png` | Share card style — Cute · Starlit Pastel |
+| `docs/screenshots/share-card-style-obsidian.png` | Share card style — Editorial · Obsidian Issue |
+| `docs/screenshots/share-card-format-9x16.png` | Share card format — 9:16 Story (1080×1920) |
+| `docs/screenshots/share-card-format-1x1.png` | Share card format — 1:1 Square (1080×1080) |
+| `docs/screenshots/share-card-format-wide.png` | Share card format — 1.91:1 Link (1200×630) |
+| `docs/screenshots/share-card-studio-desktop.png` | Share card studio in the calculator result (desktop) |
+| `docs/screenshots/share-card-mobile.png` | Share card studio on mobile |
 | `docs/screenshots/chinese-zodiac-boundary-desktop.png` | 2027 Fire Goat facts and boundary section |
 | `docs/screenshots/sign-leo-desktop.png` | Leo sign guide: header, short answer and palette cards |
 | `docs/screenshots/sign-leo-mobile.png` | Leo sign guide on mobile |
@@ -185,14 +193,17 @@ src/
     chinese-new-year-dates.ts  Lunar New Year dates 1900–2100 (cross-validated, see Calendar conventions)
     chinese-zodiac.ts      sexagenary cycle (60 pillars), year lookup, animal-year lists, pillar slugs, date range
     calculator.ts          deterministic general / Western / Chinese resolver + share params
-    share-card.ts          pure PNG filename, caption, mode/interpretation labels, non-personal event params
-    share-card-canvas.ts   browser-only Canvas 2D renderer for the 1080×1350 branded PNG card
-    events.ts              GA4 custom-event helper (calculator_start/result, share_link_copy, share_card_download)
+    share-card.ts          card styles/formats, short share URL, PNG filename, captions, labels, event params
+    share-card-canvas.ts   Canvas 2D renderer: 4 styles × 4 formats, zodiac illustration, 干支/general emblem, QR
+    qr.ts                  qrcode-generator wrapper (module matrix + SVG path); local QR, no network
+    share-social.ts        WhatsApp / X / Facebook / Pinterest / Telegram / Email intent URLs
+    events.ts              GA4 custom-event helper (calculator_start/result, share_link_copy, share_card_download, share_social_click)
     seo.ts                 absoluteUrl(), canonicalPath(), buildMetadata()
     jsonld.ts              WebSite, Organization, BreadcrumbList, Article, CollectionPage builders
     color.ts               hex parsing, luminance, contrast ratio
     *.test.ts              unit tests
 public/og/                 per-page Open Graph cards (1200×630 PNG): 7 base + 2 hub cards + themes/ (4) + zodiac/ (12) + chinese-zodiac/ (12) + birth-year/ (60)
+public/illustrations/zodiac/ 12 zodiac share-card illustrations (1024×1024 WebP, aries … pisces)
 docs/screenshots/          reference screenshots (desktop + mobile)
 ```
 
@@ -240,11 +251,12 @@ Validation: strict `YYYY-MM-DD`, real calendar dates (2027-02-29 rejected, 2028-
 Privacy and sharing:
 
 - The form has no server endpoint and nothing is stored; the date is used only in the browser tab.
-- The share URL contains only non-personal values: `tradition`, `theme`, and either a Western `sign` (e.g. `/lucky-color-calculator/?tradition=western&sign=leo&theme=love`) or a Chinese `pillar` (e.g. `?tradition=chinese&pillar=ding-wei&theme=love`). A pillar repeats every 60 years, so it does not identify a birth year on its own. A birth date is never placed in the URL.
+- The share URL is short and lands directly on the calculator: `?t=w&s=leo&th=love` (Western), `?t=c&p=ding-wei&th=love` (Chinese) or `?t=g&th=love` (general), where `t` = tradition code (`w`/`c`/`g`), `s` = sign, `p` = pillar, `th` = theme. Legacy links using `tradition`, `sign`, `pillar` and `theme` keep resolving. A pillar repeats every 60 years, so it does not identify a birth year on its own. A birth date is never placed in the URL.
 - Static export means a shared card is rebuilt in the browser from the query string: the HTML shell renders first (form + placeholder), then `useSyncExternalStore` reads `location.search` after hydration and shows the shared result with its theme preselected. Unknown or incomplete parameters produce the blank form, not a guess.
 - `Copy share link` uses the async Clipboard API with an `execCommand` fallback and announces status via `role="status"`.
-- **Branded PNG share card** (`Download PNG card`): a 1080×1350 PNG rendered client-side with Canvas 2D (zero new dependencies) — "My Lucky Colors for 2027" (data-driven year), tradition/mode label, sign or pillar, three swatches with names and HEX, theme, "Editorial palette" vs "Traditional five-color correspondence" label, the entertainment caveat and `theluckyhue.com`. Filename is built only from slugs and the year (e.g. `theluckyhue-lucky-colors-2027-western-love-leo.png`), never a birth date. `Share card` uses the Web Share API where available and falls back to copying the safe link. Helpers live in `src/lib/share-card.ts` and `src/lib/share-card-canvas.ts`.
-- **GA4 custom events** (`src/lib/events.ts`): `calculator_start`, `calculator_result`, `share_link_copy` and `share_card_download` with strictly non-personal parameters (`mode`, `theme`, `sign`/`pillar`, `year`). Events fire only when `window.gtag` exists (i.e. a valid measurement id is configured); no duplicate `page_view` is sent.
+- **Share card studio**: 4 visual styles (`celestial` Festive · Celestial Gold, `ivory` Minimal · Gallery Ivory, `pastel` Cute · Starlit Pastel, `obsidian` Editorial · Obsidian Issue) × 4 sizes (`4x5` 1080×1350, `9x16` 1080×1920, `1x1` 1080×1080, `wide` 1.91:1 1200×630), rendered live to a preview `<canvas>` and exported with Canvas 2D. Each card carries "My Lucky Colors for 2027" (data-driven year), mode label, sign/animal heading, three swatches with names and HEX, "Editorial palette" vs "Traditional five-color correspondence", the entertainment caveat, `theluckyhue.com` and a QR code for the short share URL. Western cards embed the matching sign illustration (`public/illustrations/zodiac/<slug>.webp`); Chinese cards draw a 干支 seal; general cards draw a three-colour palette mark. `Download PNG card` saves `theluckyhue-lucky-colors-2027-<mode>-<theme>-<subject>-<style>-<format>.png`; `Copy image` writes the PNG to the clipboard where supported; `Share card` uses the Web Share API and falls back to copying the safe link. Helpers live in `src/lib/share-card.ts`, `src/lib/share-card-canvas.ts`, `src/lib/qr.ts` and `src/components/qr-code.tsx`.
+- **QR + social sharing**: the QR (page SVG + card pixels) is generated locally with `qrcode-generator` and encodes only the short share URL. Social intents for WhatsApp, X, Facebook, Pinterest, Telegram and Email (`src/lib/share-social.ts`) carry the same short link and public card text; Pinterest uses the sign's static OG PNG as preview. Instagram has no web share intent, so its button opens Instagram and downloads the current PNG; `Copy Link` and `More` (Web Share, else copy) complete the row.
+- **GA4 custom events** (`src/lib/events.ts`): `calculator_start`, `calculator_result`, `share_link_copy`, `share_card_download` and `share_social_click` with strictly non-personal parameters (`mode`, `theme`, `sign`/`pillar`, `year`, plus `style`, `format`, `platform` where relevant). Events fire only when `window.gtag` exists (i.e. a valid measurement id is configured); no duplicate `page_view` is sent.
 
 ---
 
@@ -276,20 +288,22 @@ Verified with axe-core (wcag2a, wcag2aa, wcag21aa, best-practice): **0 violation
 
 ## Testing
 
-`npm test` runs 149 Vitest specs:
+`npm test` runs 165 Vitest specs:
 
 - `western-zodiac.test.ts` — every sign's first and last day, day before/after, Capricorn across New Year, leap day, full 2027–2028 day-by-day sweep (no skipped signs, all 12 present), content consistency.
 - `chinese-zodiac.test.ts` — the 1900–2100 table (201 consecutive years, Jan 21–Feb 20 window, chronological, anchor dates), 2027 = 丁未 Fire Goat, the 2027, 2000 and 2028 Lunar New Year boundaries, a day-by-day sweep of five years against the documented range, all 60 pillars round-tripping through their slugs, impossible slugs rejected, out-of-range dates returning `null`.
-- `calculator.test.ts` — general, Western and Chinese modes; sign boundaries and leap-day birthdays; all 12 × 4 Western combinations; all 60 Chinese pillars; Lunar New Year boundary cases (2027-02-05 vs 02-06, 2000-02-04 vs 02-05); the 1900-01-31…2099-12-31 range error; validation errors and future dates; share link round-trips for all three modes; no birth-date leakage.
+- `calculator.test.ts` — general, Western and Chinese modes; sign boundaries and leap-day birthdays; all 12 × 4 Western combinations; all 60 Chinese pillars; Lunar New Year boundary cases (2027-02-05 vs 02-06, 2000-02-04 vs 02-05); the 1900-01-31…2099-12-31 range error; validation errors and future dates; short `t/s/p/th` share links through `resolveSharedSearch`, legacy long-link compatibility, round-trips for all three modes; no birth-date leakage.
 - `dates.test.ts` — leap years (1900/2000/2024/2027), month lengths, malformed input, comparisons, formatting.
 - `color.test.ts` — contrast tokens vs WCAG AA, hex parsing, luminance.
 - `content.test.ts` — palette integrity, five-element colors, provenance labeling, review dates, source URLs, review-date sync between the site config and palette data.
 - `expansion.test.ts` — theme copy coverage, uniqueness and length limits; accent-in-palette check; all 60 pillar pages cover 1930–2035 exactly once; 12 single-color pillars; unique pillar titles/descriptions; 66 OG cards for themes, hubs and pillars.
 - `pages.test.ts` — every sign and animal has unique page copy, titles ≤ 52 characters and descriptions ≤ 158 characters; each animal's order matches its earthly branch; animal-year lists include 2027 only for Goat (丁未 Fire Goat); all 24 OG PNGs exist at 1200×630; the sitemap has 98 unique, absolute, trailing-slash URLs covering every page.
-- `share-card.test.ts` — safe PNG filenames and captions across all three modes (no birth date or personal data), mode/interpretation labels, subject lines, and non-personal GA4 event parameters.
+- `share-card.test.ts` — safe PNG filenames (including style/format), captions and short share URLs across all three modes, 4 styles × 4 formats metadata, illustration files exist for all 12 signs and none for other modes, labels, subject lines, and non-personal GA4 event parameters.
+- `qr.test.ts` — deterministic QR matrices with finder patterns, matrix changes with payload, empty input rejected, SVG path stays inside the quiet-zone viewBox.
+- `share-social.test.ts` — the six social intents encode only the short share URL, Pinterest uses the sign OG card (or calculator OG fallback), no personal data in intent URLs.
 - `events.test.ts` — `trackEvent` is a no-op without `window.gtag` and forwards only supplied non-personal params.
 
-Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: hub → sign guide → calculator deep link (`Leo · Love` preselected), Chinese hub → animal guide, home → theme hub → Love guide → `Leo · Love` card, home → birth-year hub → 1990 row → Metal Horse guide → `Metal Horse · Calm` preset, same-animal pillar links,  empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px.
+Browser verification (Playwright + axe-core, Chrome) covers all routes at three viewports plus the calculator flows: hub → sign guide → calculator deep link (`Leo · Love` preselected), Chinese hub → animal guide, home → theme hub → Love guide → `Leo · Love` card, home → birth-year hub → 1990 row → Metal Horse guide → `Metal Horse · Calm` preset, same-animal pillar links,  empty submit validation and focus, Leo · Love result, copy share link, general mode date hiding, future date rejection, leap-day birthday, shared-link hydration with preselected theme, the Chinese mode flow (Metal Horse result, Lunar New Year boundary for 2000, out-of-range message, shared `ding-wei` link hydration), skip link focus, and zero horizontal overflow at 320px. The share-card studio is verified separately (`/tmp/verify-share-studio.mjs`): short link in the address bar, 4 styles produce 4 distinct previews, 4 formats resize the preview canvas, PNG downloads with style/format filenames and correct dimensions, copy image/link, six social intents with only the short link, GA4 events without personal data, legacy long links, and 0 axe violations at 1440 and 390.
 
 ---
 
@@ -299,6 +313,7 @@ Browser verification (Playwright + axe-core, Chrome) covers all routes at three 
 - **Shared links need JavaScript** to render the result card, because the site is a static export. The editorial pages themselves do not.
 - **Mailbox**: `hello@theluckyhue.com` is the configured corrections address; the mailbox itself has to be created with the mail provider.
 - **Birth-year scope:** the lookup table and pillar pages cover 1930–2035 (106 zodiac years across all 60 pillars). Each pillar page notes the adjacent occurrences outside that window; extend `BIRTH_YEAR_RANGE` in `src/content/birth-year-pages.ts` and regenerate cards to widen it. 12 of the 60 pillars have stem and branch sharing one phase, so their five-color reading is a single color (the calculator still lists stem and branch separately plus the theme accent).
+- **Share cards and QR:** the QR code (page + card) always encodes the production short URL from `siteConfig.url`, so it is shareable as soon as an image is exported. Instagram has no web share intent — its button downloads the PNG and opens instagram.com; Pinterest uses the sign's static OG PNG as its preview image because locally generated PNGs have no public URL.
 - **OG cards are static PNGs** (`public/og/**/*.png`) rendered with system serif/sans fonts rather than the site's web fonts. Replace any file with a same-size (1200×630) PNG to refresh a card; `pages.test.ts` checks dimensions and existence.
 - **Content review cadence**: palettes and pages carry `reviewedAt: 2026-12-31`; re-verify calendar dates and source URLs each year and update `REVIEWED_AT` in `src/content/recommendations.ts` and `lastReviewed` in `src/content/site.ts` (a test keeps the two in sync).
 - **References** now mix encyclopedic and official sources (Encyclopaedia Britannica, Hong Kong Observatory conversion and solar-term tables, a Guangming report, Wikipedia). They are still general-audience references rather than primary scholarship; add academic or institutional sources if the site grows.

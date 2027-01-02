@@ -76,7 +76,43 @@ export type CalculatorOutcome =
   | { ok: true; result: CalculatorResult }
   | { ok: false; errors: CalculatorErrors };
 
-export const SHARE_PARAM_KEYS = ["tradition", "sign", "pillar", "theme"] as const;
+/**
+ * Share-link parameters. Short keys keep the copied link (and the QR code)
+ * compact: `t` tradition (w/c/g), `s` sign, `p` pillar, `th` theme.
+ * Long keys from earlier links stay accepted by `resolveSharedResult`.
+ */
+export const SHARE_PARAM_KEYS = ["t", "s", "p", "th"] as const;
+export const LEGACY_SHARE_PARAM_KEYS = ["tradition", "sign", "pillar", "theme"] as const;
+
+const TRADITION_TO_CODE: Record<CalculatorTradition, "w" | "c" | "g"> = {
+  general: "g",
+  western: "w",
+  chinese: "c",
+};
+
+const CODE_TO_TRADITION: Record<string, CalculatorTradition> = {
+  w: "western",
+  c: "chinese",
+  g: "general",
+  western: "western",
+  chinese: "chinese",
+  general: "general",
+};
+
+export type ShareParamsInput = {
+  tradition?: string | null;
+  sign?: string | null;
+  pillar?: string | null;
+  theme?: string | null;
+  t?: string | null;
+  s?: string | null;
+  p?: string | null;
+  th?: string | null;
+};
+
+function shortTradition(tradition: CalculatorTradition): "w" | "c" | "g" {
+  return TRADITION_TO_CODE[tradition];
+}
 
 export const CHINESE_BIRTH_DATE_RANGE_MESSAGE =
   "Chinese zodiac mode supports birth dates from January 31, 1900 to December 31, 2099.";
@@ -101,7 +137,7 @@ function buildGeneralResult(theme: Theme): CalculatorResult {
     methodLabel: "Method: theme → general editorial palette",
     methodNote:
       "No birth date, zodiac sign or chart is involved. The palette is editorial inspiration, not a traditional calculation.",
-    shareQuery: new URLSearchParams({ tradition: "general", theme: theme.id }).toString(),
+    shareQuery: new URLSearchParams({ t: shortTradition("general"), th: theme.id }).toString(),
     summary: `A ${theme.label.toLowerCase()}-themed palette: ${theme.generalPalette
       .map((c) => `${c.name} (${c.hex})`)
       .join(", ")}.`,
@@ -130,7 +166,7 @@ function buildWesternResult(sign: ZodiacSignSlug, theme: Theme): CalculatorResul
       "Sign dates follow the commonly published tropical zodiac table; boundary dates can shift by a day from year to year. No natal chart is cast and no planet positions are calculated. Your birth date stays in this browser tab and is never added to the share link.",
     sourceName: sources.astrologicalSign.label,
     sourceUrl: sources.astrologicalSign.url,
-    shareQuery: new URLSearchParams({ tradition: "western", sign, theme: theme.id }).toString(),
+    shareQuery: new URLSearchParams({ t: shortTradition("western"), s: sign, th: theme.id }).toString(),
     summary: colorsSummary(theme, colors),
     reviewedAt: REVIEWED_AT,
   };
@@ -160,7 +196,7 @@ function buildChineseResult(pillar: ZodiacPillar, theme: Theme): CalculatorResul
       "The zodiac year is resolved at Lunar New Year (not January 1), and the stem and branch come from the 60-year cycle that begins with Jia-Zi in 1984. In years where Li Chun (around February 3–5) falls before Lunar New Year, solar-term systems can assign a different year for those few days; this card always uses the lunar boundary. This is a literal reading of published five-color correspondences — not a BaZi chart, not a Feng Shui formula, and not a prediction. Your birth date stays in this browser tab and is never added to the share link.",
     sourceName: sources.colorInChineseCulture.label,
     sourceUrl: sources.colorInChineseCulture.url,
-    shareQuery: new URLSearchParams({ tradition: "chinese", pillar: pillar.slug, theme: theme.id }).toString(),
+    shareQuery: new URLSearchParams({ t: shortTradition("chinese"), p: pillar.slug, th: theme.id }).toString(),
     summary: `${pillar.englishName} colors for the ${theme.label.toLowerCase()} theme: ${colors
       .map((c) => `${c.name} (${c.hex})`)
       .join(", ")}.`,
@@ -230,31 +266,64 @@ export function calculateLuckyColors(
 }
 
 /**
- * Rebuilds a result from share-link parameters. Only non-personal values
- * (tradition, sign, pillar, theme) are accepted; any birth date parameter is
- * ignored. The Chinese pillar repeats every 60 years, so it does not identify
- * a birth year on its own.
+ * Normalises short (`t/s/p/th`) and legacy (`tradition/sign/pillar/theme`)
+ * share parameters to their full names.
  */
-export function resolveSharedResult(params: {
-  tradition?: string | null;
-  sign?: string | null;
-  pillar?: string | null;
-  theme?: string | null;
-}): CalculatorResult | null {
-  const theme = getTheme(params.theme ?? "");
+export function normalizeShareParams(params: ShareParamsInput): {
+  tradition: string | null;
+  theme: string | null;
+  sign: string | null;
+  pillar: string | null;
+} {
+  const rawTradition = params.tradition ?? params.t ?? null;
+  const tradition = rawTradition ? (CODE_TO_TRADITION[rawTradition.toLowerCase()] ?? rawTradition) : null;
+  return {
+    tradition,
+    theme: params.theme ?? params.th ?? null,
+    sign: params.sign ?? params.s ?? null,
+    pillar: params.pillar ?? params.p ?? null,
+  };
+}
+
+/**
+ * Rebuilds a result from share-link parameters (short or legacy). Only
+ * non-personal values are accepted; any birth date parameter is ignored. The
+ * Chinese pillar repeats every 60 years, so it does not identify a birth year
+ * on its own.
+ */
+export function resolveSharedResult(params: ShareParamsInput): CalculatorResult | null {
+  const normalized = normalizeShareParams(params);
+  const theme = getTheme(normalized.theme ?? "");
   if (!theme) return null;
 
-  if (params.tradition === "general") {
+  if (normalized.tradition === "general") {
     return buildGeneralResult(theme);
   }
-  if (params.tradition === "western" && isZodiacSignSlug(params.sign)) {
-    return buildWesternResult(params.sign, theme);
+  if (normalized.tradition === "western" && isZodiacSignSlug(normalized.sign)) {
+    return buildWesternResult(normalized.sign, theme);
   }
-  if (params.tradition === "chinese" && params.pillar) {
-    const pillar = getPillarBySlug(params.pillar);
+  if (normalized.tradition === "chinese" && normalized.pillar) {
+    const pillar = getPillarBySlug(normalized.pillar);
     if (pillar) return buildChineseResult(pillar, theme);
   }
   return null;
+}
+
+/** Resolves a shared result from a raw query string (with or without `?`). */
+export function resolveSharedSearch(search: string): CalculatorResult | null {
+  if (!search) return null;
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  const params = new URLSearchParams(query);
+  return resolveSharedResult({
+    tradition: params.get("tradition"),
+    t: params.get("t"),
+    sign: params.get("sign"),
+    s: params.get("s"),
+    pillar: params.get("pillar"),
+    p: params.get("p"),
+    theme: params.get("theme"),
+    th: params.get("th"),
+  });
 }
 
 export function sharePathFor(result: CalculatorResult): string {

@@ -5,7 +5,7 @@ import { themes } from "@/content/themes";
 import type { ThemeId } from "@/content/types";
 import {
   calculateLuckyColors,
-  resolveSharedResult,
+  resolveSharedSearch,
   traditionOptions,
   type CalculatorErrors,
   type CalculatorResult,
@@ -34,16 +34,7 @@ function localToday(): CalendarDate {
 
 export function CalculatorForm() {
   const search = useSyncExternalStore(subscribeToLocation, getClientSearch, getServerSearch);
-  const sharedResult = useMemo(() => {
-    if (!search) return null;
-    const params = new URLSearchParams(search);
-    return resolveSharedResult({
-      tradition: params.get("tradition"),
-      sign: params.get("sign"),
-      pillar: params.get("pillar"),
-      theme: params.get("theme"),
-    });
-  }, [search]);
+  const sharedResult = useMemo(() => resolveSharedSearch(search), [search]);
 
   // `null` means the visitor has not chosen yet, so a shared link's tradition
   // and theme show as preselected until they change them.

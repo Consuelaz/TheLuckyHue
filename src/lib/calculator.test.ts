@@ -7,6 +7,7 @@ import { hexToRgb } from "./color";
 import {
   calculateLuckyColors,
   resolveSharedResult,
+  resolveSharedSearch,
   sharePathFor,
   traditionOptions,
   type CalculatorResult,
@@ -28,7 +29,7 @@ describe("general inspiration mode", () => {
       expect(result.sign).toBeUndefined();
       expect(result.colors).toEqual(theme.generalPalette);
       expect(result.colors).toHaveLength(3);
-      expect(result.shareQuery).toBe(`tradition=general&theme=${theme.id}`);
+      expect(result.shareQuery).toBe(`t=g&th=${theme.id}`);
       expect(result.heading).toContain(theme.label);
     }
   });
@@ -67,7 +68,7 @@ describe("Western zodiac mode", () => {
     expect(result.heading).toBe("Leo · Love");
     expect(result.colors).toHaveLength(3);
     expect(result.colors[2]?.hex).toBe(love.accent.hex);
-    expect(result.shareQuery).toBe("tradition=western&sign=leo&theme=love");
+    expect(result.shareQuery).toBe("t=w&s=leo&th=love");
     expect(result.methodNote).toMatch(/never added to the share link/i);
   });
 
@@ -160,7 +161,7 @@ describe("Chinese zodiac mode", () => {
     expect(result.colors[0]).toEqual(FIVE_ELEMENT_COLORS.Metal);
     expect(result.colors[1]).toEqual(FIVE_ELEMENT_COLORS.Fire);
     expect(result.colors[2]?.hex).toBe(love.accent.hex);
-    expect(result.shareQuery).toBe("tradition=chinese&pillar=geng-wu&theme=love");
+    expect(result.shareQuery).toBe("t=c&p=geng-wu&th=love");
     expect(result.methodNote).toMatch(/Lunar New Year/i);
     expect(result.methodNote).toMatch(/not a prediction/i);
     expect(result.summary).toContain("Metal Horse");
@@ -245,14 +246,14 @@ describe("Chinese zodiac mode", () => {
       ),
     );
     const path = sharePathFor(result);
-    expect(path).toBe("/lucky-color-calculator/?tradition=chinese&pillar=jia-zi&theme=career");
+    expect(path).toBe("/lucky-color-calculator/?t=c&p=jia-zi&th=career");
     for (const fragment of ["1984", "11-09", "birth", "date"]) {
       expect(path.toLowerCase()).not.toContain(fragment.toLowerCase());
     }
     expect(Object.keys(Object.fromEntries(new URLSearchParams(result.shareQuery))).sort()).toEqual([
-      "pillar",
-      "theme",
-      "tradition",
+      "p",
+      "t",
+      "th",
     ]);
   });
 
@@ -354,14 +355,14 @@ describe("share links", () => {
       ),
     );
     const path = sharePathFor(result);
-    expect(path).toBe("/lucky-color-calculator/?tradition=western&sign=scorpio&theme=career");
+    expect(path).toBe("/lucky-color-calculator/?t=w&s=scorpio&th=career");
     for (const fragment of ["1984", "11", "09", "birth", "date"]) {
       expect(path.toLowerCase()).not.toContain(fragment.toLowerCase());
     }
     expect(Object.keys(Object.fromEntries(new URLSearchParams(result.shareQuery))).sort()).toEqual([
-      "sign",
-      "theme",
-      "tradition",
+      "s",
+      "t",
+      "th",
     ]);
   });
 
@@ -405,6 +406,50 @@ describe("share links", () => {
   it("treats general mode as general even if a sign parameter is present", () => {
     const result = resolveSharedResult({ tradition: "general", sign: "leo", theme: "love" });
     expect(result?.mode).toBe("general");
-    expect(result?.shareQuery).toBe("tradition=general&theme=love");
+    expect(result?.shareQuery).toBe("t=g&th=love");
+  });
+});
+
+describe("short share links", () => {
+  it("builds compact links that land on the calculator page", () => {
+    const western = okResult(
+      calculateLuckyColors({ tradition: "western", theme: "love", birthDate: "1990-07-23" }, { today: TODAY }),
+    );
+    const chinese = okResult(
+      calculateLuckyColors({ tradition: "chinese", theme: "calm", birthDate: "1990-07-23" }, { today: TODAY }),
+    );
+    const general = okResult(calculateLuckyColors({ tradition: "general", theme: "career" }, { today: TODAY }));
+
+    expect(sharePathFor(western)).toBe("/lucky-color-calculator/?t=w&s=leo&th=love");
+    expect(sharePathFor(chinese)).toBe("/lucky-color-calculator/?t=c&p=geng-wu&th=calm");
+    expect(sharePathFor(general)).toBe("/lucky-color-calculator/?t=g&th=career");
+  });
+
+  it("resolves short search strings for all three modes", () => {
+    expect(resolveSharedSearch("?t=w&s=leo&th=love")?.heading).toBe("Leo · Love");
+    expect(resolveSharedSearch("t=c&p=geng-wu&th=calm")?.heading).toBe("Metal Horse · Calm");
+    expect(resolveSharedSearch("?t=g&th=career")?.mode).toBe("general");
+  });
+
+  it("keeps legacy long links working", () => {
+    expect(resolveSharedSearch("?tradition=western&sign=leo&theme=love")?.heading).toBe("Leo · Love");
+    expect(resolveSharedSearch("?tradition=chinese&pillar=ding-wei&theme=calm")?.heading).toBe(
+      "Fire Goat · Calm",
+    );
+    expect(resolveSharedSearch("?tradition=general&theme=career")?.mode).toBe("general");
+  });
+
+  it("ignores a birth date smuggled into a short link", () => {
+    const result = resolveSharedSearch("?t=w&s=leo&th=love&birthDate=1990-07-23&bd=1990-07-23");
+    expect(result?.heading).toBe("Leo · Love");
+    expect(result?.shareQuery).toBe("t=w&s=leo&th=love");
+  });
+
+  it("rejects unknown tradition codes and invalid short values", () => {
+    expect(resolveSharedSearch("?t=x&s=leo&th=love")).toBeNull();
+    expect(resolveSharedSearch("?t=w&s=nope&th=love")).toBeNull();
+    expect(resolveSharedSearch("?t=c&p=nope&th=love")).toBeNull();
+    expect(resolveSharedSearch("?t=w&s=leo&th=nope")).toBeNull();
+    expect(resolveSharedSearch("")).toBeNull();
   });
 });

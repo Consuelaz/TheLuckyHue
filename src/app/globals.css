@@ -255,6 +255,28 @@
     text-underline-offset: 3px;
   }
 
+  .social-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-card);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-soft);
+    transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .social-chip:hover {
+    border-color: var(--color-gold-soft);
+    background-color: var(--color-gold-wash);
+    color: var(--color-ink);
+  }
+
   .link-inline:hover {
     text-decoration-color: var(--color-gold);
   }
